@@ -201,6 +201,10 @@
                         <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
                     </button>
                 </div>
+                <button type="button" id="btn-login" title="Log masuk ke akaun"
+                    class="hidden text-[11px] font-bold bg-white text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-full border border-red-300 shadow-sm transition-colors items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket"></i> Log Masuk
+                </button>
             </div>
         </div>
     </header>
@@ -866,6 +870,7 @@
         const accountEmail = document.getElementById('account-email');
         const btnLogout = document.getElementById('btn-logout');
         const btnAdmin = document.getElementById('btn-admin');
+        const btnLogin = document.getElementById('btn-login');
         let authMode = 'login';
 
         // --- ELEMEN EXCEL OUTSCAN ---
@@ -1174,6 +1179,16 @@
                     btnAdmin.classList.remove('flex');
                 }
             }
+            updateLoginButton();
+        }
+
+        // Butang "Log Masuk" kelihatan apabila mod e-mel aktif tetapi pengguna
+        // belum log masuk (termasuk selepas memilih "Teruskan tanpa log masuk").
+        function updateLoginButton() {
+            if (!btnLogin) return;
+            const show = useEmailLogin && firebaseConfigReady && !currentUser;
+            btnLogin.classList.toggle('hidden', !show);
+            btnLogin.classList.toggle('flex', show);
         }
 
         // --- SEGERAK REKOD UNTUK PENGGUNA SEMASA ---
@@ -1328,10 +1343,12 @@
                 });
                 setAutosaveStatus('Belum log masuk', 'off');
                 showAuthGate(true);
+                updateLoginButton();
             } catch (err) {
                 console.error("Ralat inisialisasi simpanan:", err);
                 setAutosaveStatus('Mod Sesi Sahaja', 'off');
                 showAuthGate(false);
+                updateLoginButton();
                 renderHistoryTable([]);
             }
         }
@@ -3219,11 +3236,20 @@ Arahan gaya laporan: ${toneInstruction}`;
             });
         }
 
+        if (btnLogin) {
+            btnLogin.addEventListener('click', () => {
+                hideAuthError();
+                updateAuthModeUI();
+                showAuthGate(true);
+            });
+        }
+
         const authSkip = document.getElementById('auth-skip');
         if (authSkip) {
             authSkip.addEventListener('click', () => {
                 showAuthGate(false);
                 setAutosaveStatus('Mod Sesi Sahaja', 'off');
+                updateLoginButton();
                 showToast('Mod sesi: rekod tidak akan disimpan.', 'info');
             });
         }
