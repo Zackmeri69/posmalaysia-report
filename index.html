@@ -1320,16 +1320,27 @@
         }
 
         async function pushNameListToCloud(kind, list) {
-            if (!db || !currentUser) return false;
+            if (!db) {
+                showToast('Penyegerakan tidak aktif — Fail Firebase tidak dimuatkan.', 'info');
+                return false;
+            }
+            if (!currentUser) {
+                showToast('Senarai disimpan pada peranti ini sahaja — sila log masuk untuk menyegerak.', 'info');
+                return false;
+            }
+            const label = { psm: 'Nama PSM', ppl: 'Nama PPL', agent: 'Kod Agent' }[kind] || kind;
             try {
                 await setDoc(doc(db, 'artifacts', appId, 'config', 'lists'), {
                     [kind]: list,
                     updatedBy: currentUser.email || '',
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
+                console.info(`Senarai ${label} disegerakkan ke Firestore (artifacts/${appId}/config/lists).`);
+                showToast(`Senarai ${label} disegerakkan ke semua peranti.`, 'success');
                 return true;
             } catch (err) {
-                console.warn('Gagal menyimpan senarai ke Firestore:', err);
+                console.error('Gagal menyimpan senarai ke Firestore:', err);
+                showToast(`Gagal menyegerak senarai ${label}: ${(err && (err.code || err.message)) || 'ralat'}`, 'error');
                 return false;
             }
         }
