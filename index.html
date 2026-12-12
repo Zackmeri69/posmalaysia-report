@@ -81,10 +81,15 @@
                 </div>
             </div>
 
-            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-2">
                 <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Nama dipilih</p>
                 <p id="psm-confirm-text" class="text-xs font-bold text-slate-800 break-words"></p>
             </div>
+
+            <p id="psm-confirm-warning" class="hidden text-[8px] leading-snug text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mb-2">
+                <i class="fa-solid fa-triangle-exclamation mr-0.5"></i>
+                Sila pastikan nama yang dimasukkan adalah betul — kesalahan menyebabkan DATA tidak dibaca dengan betul.
+            </p>
 
             <form id="psm-confirm-form" class="space-y-2">
                 <input type="password" id="psm-confirm-code" placeholder="Kod akses" autocomplete="off" required
@@ -97,6 +102,21 @@
                         class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors">Sahkan</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Popup Makluman (contoh: nama sudah wujud) -->
+    <div id="alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-5">
+            <div class="flex items-start gap-2.5 mb-2">
+                <i id="alert-icon" class="fa-solid fa-circle-exclamation text-amber-500 text-lg mt-0.5"></i>
+                <div class="min-w-0">
+                    <h3 id="alert-title" class="text-sm font-extrabold text-slate-800">Makluman</h3>
+                </div>
+            </div>
+            <p id="alert-message" class="text-[11px] leading-snug text-slate-600 mb-4 break-words"></p>
+            <button type="button" id="alert-ok"
+                class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors">Tutup</button>
         </div>
     </div>
 
@@ -3474,6 +3494,7 @@ Arahan gaya laporan: ${toneInstruction}`;
             const iconEl = document.getElementById('psm-confirm-icon');
             const codeEl = document.getElementById('psm-confirm-code');
             const errEl = document.getElementById('psm-confirm-error');
+            const warnEl = document.getElementById('psm-confirm-warning');
 
             if (titleEl) {
                 titleEl.textContent = ((action === 'add') ? 'Sahkan Tambah ' : 'Sahkan Padam ') + cfg.title;
@@ -3484,6 +3505,8 @@ Arahan gaya laporan: ${toneInstruction}`;
                     ? 'fa-solid fa-user-plus text-emerald-600 text-lg mt-0.5'
                     : 'fa-solid fa-user-minus text-red-600 text-lg mt-0.5';
             }
+            // Peringatan hanya relevan untuk penambahan
+            if (warnEl) warnEl.classList.toggle('hidden', action !== 'add');
             if (codeEl) codeEl.value = '';
             if (errEl) errEl.classList.add('hidden');
 
@@ -3496,6 +3519,37 @@ Arahan gaya laporan: ${toneInstruction}`;
             if (modal) modal.classList.add('hidden');
             nameConfirmState = null;
         }
+
+        // --- POPUP MAKLUMAN UMUM (contoh: nama sudah wujud) ---
+        function showAlertModal(title, message) {
+            const modal = document.getElementById('alert-modal');
+            if (!modal) return;
+            const titleEl = document.getElementById('alert-title');
+            const msgEl = document.getElementById('alert-message');
+            if (titleEl) titleEl.textContent = title || 'Makluman';
+            if (msgEl) msgEl.textContent = message || '';
+            modal.classList.remove('hidden');
+            const okBtn = document.getElementById('alert-ok');
+            setTimeout(() => { if (okBtn) okBtn.focus(); }, 80);
+        }
+
+        function closeAlertModal() {
+            const modal = document.getElementById('alert-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        (function wireAlertModal() {
+            const modal = document.getElementById('alert-modal');
+            if (!modal) return;
+            const okBtn = document.getElementById('alert-ok');
+            if (okBtn) okBtn.addEventListener('click', closeAlertModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeAlertModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeAlertModal();
+            });
+        })();
 
         function wireNamesPanel(prefix) {
             const cfg = namePanelConfigs[prefix];
@@ -3577,6 +3631,22 @@ Arahan gaya laporan: ${toneInstruction}`;
                     if (cfg.getNorms().indexOf(cfg.normalize(name)) !== -1) {
                         showNamesError(addError, 'Nilai ini sudah ada dalam senarai.');
                         return;
+                    }
+
+                    // Nama PPL dan PSM tidak boleh bertindih antara senarai
+                    if (prefix === 'ppl' || prefix === 'psm') {
+                        const otherKey = (prefix === 'ppl') ? 'psm' : 'ppl';
+                        const otherNorms = (otherKey === 'psm')
+                            ? psmOwnerNamesNorm
+                            : pplOwnerNorms.map(normalizeRemarkText);
+                        if (otherNorms.indexOf(normalizeRemarkText(name)) !== -1) {
+                            hideNamesError(addError);
+                            showAlertModal(
+                                'Nama Sudah Wujud',
+                                `Nama "${name}" sudah wujud di ${namePanelConfigs[otherKey].title}. Sila gunakan nama yang berbeza.`
+                            );
+                            return;
+                        }
                     }
                     hideNamesError(addError);
                     openNameConfirm(prefix, 'add', name);
