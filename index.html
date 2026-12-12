@@ -3136,28 +3136,38 @@ Arahan gaya laporan: ${toneInstruction}`;
                         holidayCloseTotal++;
                     }
 
+                    // Sabtu/Ahad: status "Arrival" turut dikira untuk backlog,
+                    // dengan syarat tambahan Tracking Remark mengandungi "4352".
+                    const weekendArrival = weekendActive
+                        && statusVal.includes('arrival')
+                        && remarkVal.includes('4352');
+
                     // Backlog MelPlus: status container_unloaded / force_inbounded / fmmi
                     // DAN lajur Product Type (Report) mengandungi "melplus".
-                    if (MELPLUS_STATUSES.includes(statusVal) && productTypeVal.includes('melplus')) {
+                    if ((MELPLUS_STATUSES.includes(statusVal) || weekendArrival) && productTypeVal.includes('melplus')) {
                         melplusTotal++;
                     }
 
                     // Backlog HighRisk: status container_unloaded / force_inbounded
                     // DAN lajur Product Type (Report) mengandungi "other" tetapi tidak "mail".
-                    if (HIGHRISK_STATUSES.includes(statusVal) && productTypeVal.includes('other') && !productTypeVal.includes('mail')) {
+                    if ((HIGHRISK_STATUSES.includes(statusVal) || weekendArrival) && productTypeVal.includes('other') && !productTypeVal.includes('mail')) {
                         highriskTotal++;
                     }
 
                     // Backlog PosLaju: status container_unloaded / force_inbounded,
                     // Product Type (Report) mengandungi "laju" tetapi tidak "mail",
                     // DAN Item Weight kurang daripada 10.0 (10.0 ke atas tidak dikira).
-                    if (POSLAJU_STATUSES.includes(statusVal) && productTypeVal.includes('laju') && !productTypeVal.includes('mail') && !isHeavyItem) {
+                    // Pada Sabtu/Ahad, backlog PosLaju TIDAK dikira — baris ini
+                    // dikira sebagai HOLIDAY CLOSE (lihat pengiraan di bawah).
+                    if (!weekendActive
+                        && POSLAJU_STATUSES.includes(statusVal)
+                        && productTypeVal.includes('laju') && !productTypeVal.includes('mail') && !isHeavyItem) {
                         poslajuTotal++;
                     }
 
                     // Backlog Bulky: status container_unloaded / force_inbounded
                     // DAN lajur Item Weight bernilai 10.0 atau lebih.
-                    if (BULKY_STATUSES.includes(statusVal) && isHeavyItem) {
+                    if ((BULKY_STATUSES.includes(statusVal) || weekendArrival) && isHeavyItem) {
                         bulkyTotal++;
                     }
 
