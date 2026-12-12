@@ -379,7 +379,12 @@
                             </div>
 
                             <label for="input-outscan" class="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-blue-800 mb-2">
-                                <span>OUTSCAN PPL</span>
+                                <span class="flex items-center gap-1.5">
+                                    OUTSCAN PPL
+                                    <button type="button" id="weekend-toggle"
+                                        class="text-[9px] font-bold normal-case tracking-normal rounded-full px-1.5 py-0.5 border border-slate-300 bg-white text-slate-500 hover:bg-slate-50 transition-colors cursor-pointer"
+                                        title="Hidup/matikan mod Sabtu/Ahad (lalai: ikut tarikh)">Mod Sabtu/Ahad: OFF</button>
+                                </span>
                                 <i class="fa-solid fa-box-open text-blue-600 text-base"></i>
                             </label>
                             <input type="number" id="input-outscan" min="0" placeholder="0" inputmode="numeric"
@@ -2502,6 +2507,58 @@
         // SIP NORMAL = OUTSCAN PPL + Outsource Agent + PSM + PO + MISSORT
         //            + BACKLOG MELPLUS + HIGHRISK + POSLAJU + BULKY + HOLIDAY CLOSE + DAMAGE
         // (NO ACCEPTANCE dan DOUBLE CONNOTE tidak dikira dalam SIP NORMAL)
+        // --- MOD SABTU/AHAD ---
+        // Pada hujung minggu, jumlah OUTSOURCE/INSOURCE PSM dimasukkan ke OUTSCAN PPL
+        // (tanpa pecahan melplus) dan medan PSM dikosongkan supaya SIP tidak dikira dua kali.
+        function isWeekendDate(value) {
+            if (!value) return false;
+            const parts = String(value).split('-');
+            if (parts.length !== 3) return false;
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            if (isNaN(d.getTime())) return false;
+            const day = d.getDay();
+            return day === 0 || day === 6; // Ahad / Sabtu
+        }
+
+        function isWeekendMode() {
+            if (weekendOverride !== null) return weekendOverride;
+            return isWeekendDate(inputDate.value);
+        }
+
+        // Togol manual: null = ikut tarikh, true/false = paksa hidup/mati
+        let weekendOverride = null;
+
+        function updateWeekendBadge(forceState) {
+            const toggle = document.getElementById('weekend-toggle');
+            const active = (typeof forceState === 'boolean') ? forceState : isWeekendMode();
+            if (!toggle) return;
+            toggle.textContent = active ? 'Mod Sabtu/Ahad: ON' : 'Mod Sabtu/Ahad: OFF';
+            toggle.classList.toggle('bg-amber-100', active);
+            toggle.classList.toggle('text-amber-800', active);
+            toggle.classList.toggle('border-amber-300', active);
+            toggle.classList.toggle('bg-white', !active);
+            toggle.classList.toggle('text-slate-500', !active);
+            toggle.classList.toggle('border-slate-300', !active);
+        }
+
+        // Klik togol: paksa mod hidup/mati, kemudian kira semula
+        (function wireWeekendToggle() {
+            const toggle = document.getElementById('weekend-toggle');
+            if (!toggle) return;
+            toggle.addEventListener('click', () => {
+                weekendOverride = !isWeekendMode();
+                updateWeekendBadge();
+                recalcExcelIfLoaded();
+                calculateAndPreview();
+                showToast(
+                    weekendOverride
+                        ? 'Mod Sabtu/Ahad dihidupkan secara manual.'
+                        : 'Mod Sabtu/Ahad dimatikan secara manual.',
+                    'info'
+                );
+            });
+        })();
+
         function computeSipNormal() {
             const parts = [
                 parseInt(inputOutscan.value) || 0,
@@ -2520,6 +2577,7 @@
         }
 
         function calculateAndPreview() {
+            updateWeekendBadge();
             const outscan = Math.max(0, parseInt(inputOutscan.value) || 0);
             const backlog = Math.max(0, parseInt(inputBacklog.value) || 0);
             const total = outscan + backlog;
@@ -3132,14 +3190,17 @@ Arahan gaya laporan: ${toneInstruction}`;
                     renderNamesList('agent', agentRemarkCodes);
                 }
 
-                inputOutscan.value = totalMatched;
+                // Sabtu/Ahad: semua jumlah PSM dimasukkan ke OUTSCAN PPL
+                const weekend = isWeekendMode();
+                inputOutscan.value = weekend ? (totalMatched + psmTotal) : totalMatched;
                 inputAgentCombined.value = String(agentTotal);
                 inputBacklogMelplus.value = String(melplusTotal);
                 inputBacklogHighrisk.value = String(highriskTotal);
                 inputBacklogPoslaju.value = String(poslajuTotal);
                 inputBacklogBulky.value = String(bulkyTotal);
-                inputOutsourcePsm.value = `${psmTotal} (${psmMelplus} melplus)`;
+                inputOutsourcePsm.value = weekend ? '0' : `${psmTotal} (${psmMelplus} melplus)`;
                 inputMissort.value = String(missortTotal);
+                updateWeekendBadge(weekend);
                 if (agentAttendanceText) {
                     inputAgentAttendance.value = agentAttendanceText;
                 }
@@ -3172,7 +3233,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                     <div class="flex justify-between text-amber-800"><span>Backlog HighRisk:</span><span class="font-bold">${highriskTotal.toLocaleString('ms-MY')}</span></div>
                     <div class="flex justify-between text-amber-800"><span>Backlog PosLaju:</span><span class="font-bold">${poslajuTotal.toLocaleString('ms-MY')}</span></div>
                     <div class="flex justify-between text-amber-800"><span>Backlog Bulky:</span><span class="font-bold">${bulkyTotal.toLocaleString('ms-MY')}</span></div>
-                    <div class="flex justify-between text-teal-800"><span>Outsource/Insource PSM:</span><span class="font-bold">${psmTotal} (${psmMelplus} melplus)</span></div>
+                    <div class="flex justify-between text-teal-800"><span>Outsource/Insource PSM:</span><span class="font-bold">${weekend ? `${psmTotal} (dimasukkan ke OUTSCAN PPL)` : `${psmTotal} (${psmMelplus} melplus)`}</span></div>
                     <div class="mt-1 pt-1 border-t border-blue-200 flex justify-between text-rose-800"><span>Missort (4352 + container):</span><span class="font-bold">${missortTotal.toLocaleString('ms-MY')}</span></div>
                 `;
 
@@ -3369,12 +3430,18 @@ Arahan gaya laporan: ${toneInstruction}`;
 
         inputDate.addEventListener('change', () => {
             const chosenDate = inputDate.value;
+            // Tarikh baharu → kembali kepada mod automatik (ikut hari)
+            weekendOverride = null;
             if (chosenDate && savedRecordsMap[chosenDate]) {
                 loadRecordToForm(savedRecordsMap[chosenDate], true);
             } else {
+                // Tarikh bertukar → segarkan mod Sabtu/Ahad dan kiraan Excel
+                updateWeekendBadge();
+                recalcExcelIfLoaded();
                 calculateAndPreview();
                 triggerAutoSave();
             }
+            updateWeekendBadge();
         });
 
         historyTableBody.addEventListener('click', (e) => {
