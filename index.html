@@ -808,6 +808,7 @@
         let currentUser = null;
         let recordUnsubscribe = null;
         let accessCodeUnsub = null;
+        let nameListsUnsub = null;
         let savedRecordsMap = {}; // Simpan rekod dalam memori untuk rujukan pantas semasa tukar tarikh
         let autoSaveTimeout = null;
         let isProgrammaticUpdate = false;
@@ -939,6 +940,7 @@
             saveStoredNames(AGENT_CODES_STORAGE_KEY, list);
             renderNamesList('agent', agentRemarkCodes);
             recalcExcelIfLoaded();
+            pushNameListToCloud('agent', list);
         }
 
         // Status yang menandakan Backlog MelPlus. Ia hanya dikira jika lajur
@@ -1048,6 +1050,7 @@
             savePsmNames(list);
             renderNamesList('psm', psmOwnerNames);
             recalcExcelIfLoaded();
+            pushNameListToCloud('psm', list);
         }
 
         function setPplNames(list) {
@@ -1057,6 +1060,7 @@
             saveStoredNames(PPL_NAMES_STORAGE_KEY, list);
             renderNamesList('ppl', pplOwnerNames);
             recalcExcelIfLoaded();
+            pushNameListToCloud('ppl', list);
         }
 
         function recalcExcelIfLoaded() {
@@ -1261,6 +1265,75 @@
             }
         }
 
+        // --- SENARAI NAMA/KOD DISEGERAK MELALUI FIRESTORE (semua peranti) ---
+        function applyNameListFromRemote(kind, incoming) {
+            if (!Array.isArray(incoming) || !incoming.length) return;
+            const clean = incoming.map(v => String(v).trim()).filter(Boolean);
+            if (!clean.length) return;
+
+            if (kind === 'psm') {
+                if (JSON.stringify(clean) === JSON.stringify(psmOwnerNames)) return;
+                psmOwnerNames = clean;
+                psmOwnerNamesNorm = clean.map(normalizeRemarkText);
+                saveStoredNames(PSM_NAMES_STORAGE_KEY, clean);
+                renderNamesList('psm', clean);
+            } else if (kind === 'ppl') {
+                if (JSON.stringify(clean) === JSON.stringify(pplOwnerNames)) return;
+                pplOwnerNames = clean;
+                pplOwnerNorms = clean.map(normalizePplName);
+                pplOwnerLabels = clean.map(n => n.charAt(0).toUpperCase() + n.slice(1));
+                saveStoredNames(PPL_NAMES_STORAGE_KEY, clean);
+                renderNamesList('ppl', clean);
+            } else if (kind === 'agent') {
+                if (JSON.stringify(clean) === JSON.stringify(agentRemarkCodes)) return;
+                agentRemarkCodes = clean;
+                agentRemarkCodesLC = clean.map(c => c.toLowerCase());
+                saveStoredNames(AGENT_CODES_STORAGE_KEY, clean);
+                renderNamesList('agent', clean);
+            } else {
+                return;
+            }
+
+            recalcExcelIfLoaded();
+        }
+
+        function subscribeNameLists() {
+            if (!db) return;
+            if (nameListsUnsub) {
+                try { nameListsUnsub(); } catch (err) { /* abaikan */ }
+                nameListsUnsub = null;
+            }
+            try {
+                const ref = doc(db, 'artifacts', appId, 'config', 'lists');
+                nameListsUnsub = onSnapshot(ref, (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data() || {};
+                    applyNameListFromRemote('ppl', data.ppl);
+                    applyNameListFromRemote('psm', data.psm);
+                    applyNameListFromRemote('agent', data.agent);
+                }, (err) => {
+                    console.warn('Gagal membaca senarai nama dari Firestore:', err);
+                });
+            } catch (err) {
+                console.warn('Gagal melanggan senarai nama:', err);
+            }
+        }
+
+        async function pushNameListToCloud(kind, list) {
+            if (!db || !currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'config', 'lists'), {
+                    [kind]: list,
+                    updatedBy: currentUser.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (err) {
+                console.warn('Gagal menyimpan senarai ke Firestore:', err);
+                return false;
+            }
+        }
+
         // Simpan kod: setempat (localStorage) + Firestore untuk semua peranti
         async function saveAccessCode(newCode) {
             setAccessCode(newCode);
@@ -1315,9 +1388,10 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // Kod akses dibaca tanpa mengira status log masuk — supaya pengguna
-                // yang membuka aplikasi tanpa akaun tetap menerima kod terkini.
+                // Kod akses & senarai nama dibaca tanpa mengira status log masuk —
+                // supaya pengguna tanpa akaun tetap menerima nilai terkini.
                 subscribeAccessCode();
+                subscribeNameLists();
 
                 if (usingPlatformConfig) {
                     // Mod asal platform (Google AI Studio): token atau anonymous automatik
