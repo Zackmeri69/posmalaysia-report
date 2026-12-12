@@ -1049,6 +1049,9 @@
         // Status untuk MISSORT — HANYA dua status ini (padanan tepat).
         const MISSORT_STATUSES = ['container_loaded', 'added_to_container'];
 
+        // Status untuk HOLIDAY CLOSE (Sabtu/Ahad) — teks status mengandungi salah satu.
+        const HOLIDAY_CLOSE_STATUSES = ['arrival', 'force_inbounded', 'assigned_for_console_handover', 'container_unloaded'];
+
         // Status untuk Backlog Bulky — dikira bila Item Weight >= 10.0.
         const BULKY_STATUSES = ['container_unloaded', 'force_inbounded'];
 
@@ -2527,6 +2530,7 @@
 
         // Togol manual: null = ikut tarikh, true/false = paksa hidup/mati
         let weekendOverride = null;
+        let holidayCloseAutoValue = null;
 
         function updateWeekendBadge(forceState) {
             const toggle = document.getElementById('weekend-toggle');
@@ -3062,6 +3066,8 @@ Arahan gaya laporan: ${toneInstruction}`;
                 let psmTotal = 0;
                 let psmMelplus = 0;
                 let missortTotal = 0;
+                let holidayCloseTotal = 0;
+                const weekendActive = isWeekendMode();
 
                 // Kehadiran: setiap nama PPL / kod agent mesti muncul dalam lajur Tracking Remark.
                 // Nama atau kod yang tidak ditemui = tidak hadir.
@@ -3118,6 +3124,16 @@ Arahan gaya laporan: ${toneInstruction}`;
                     // "container_loaded" atau "added_to_container" (padanan tepat).
                     if (remarkVal.includes('4352') && MISSORT_STATUSES.includes(statusVal)) {
                         missortTotal++;
+                    }
+
+                    // HOLIDAY CLOSE (Sabtu/Ahad sahaja): Tracking Remark mengandungi "4352",
+                    // Product Type (Report) mengandungi "laju", dan Process Status mengandungi
+                    // Arrival / force_inbounded / assigned_for_console_handover / container_unloaded.
+                    if (weekendActive
+                        && remarkVal.includes('4352')
+                        && productTypeVal.includes('laju')
+                        && HOLIDAY_CLOSE_STATUSES.some(status => statusVal.includes(status))) {
+                        holidayCloseTotal++;
                     }
 
                     // Backlog MelPlus: status container_unloaded / force_inbounded / fmmi
@@ -3200,6 +3216,17 @@ Arahan gaya laporan: ${toneInstruction}`;
                 inputBacklogBulky.value = String(bulkyTotal);
                 inputOutsourcePsm.value = weekend ? '0' : `${psmTotal} (${psmMelplus} melplus)`;
                 inputMissort.value = String(missortTotal);
+                // Holiday Close auto dikira hanya pada Sabtu/Ahad; hari biasa kekal manual
+                if (weekend) {
+                    holidayCloseAutoValue = String(holidayCloseTotal);
+                    inputHolidayClose.value = holidayCloseAutoValue;
+                } else if (holidayCloseAutoValue !== null) {
+                    // Buang nilai auto lama apabila bertukar ke hari biasa (nilai manual dikekalkan)
+                    if ((inputHolidayClose.value || '') === holidayCloseAutoValue) {
+                        inputHolidayClose.value = '';
+                    }
+                    holidayCloseAutoValue = null;
+                }
                 updateWeekendBadge(weekend);
                 if (agentAttendanceText) {
                     inputAgentAttendance.value = agentAttendanceText;
@@ -3235,6 +3262,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                     <div class="flex justify-between text-amber-800"><span>Backlog Bulky:</span><span class="font-bold">${bulkyTotal.toLocaleString('ms-MY')}</span></div>
                     <div class="flex justify-between text-teal-800"><span>Outsource/Insource PSM:</span><span class="font-bold">${weekend ? `${psmTotal} (dimasukkan ke OUTSCAN PPL)` : `${psmTotal} (${psmMelplus} melplus)`}</span></div>
                     <div class="mt-1 pt-1 border-t border-blue-200 flex justify-between text-rose-800"><span>Missort (4352 + container):</span><span class="font-bold">${missortTotal.toLocaleString('ms-MY')}</span></div>
+                    ${weekend ? `<div class="flex justify-between text-rose-800"><span>Holiday Close (4352 + laju):</span><span class="font-bold">${holidayCloseTotal.toLocaleString('ms-MY')}</span></div>` : ''}
                 `;
 
                 calculateAndPreview();
