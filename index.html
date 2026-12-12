@@ -1029,6 +1029,7 @@
             renderNamesList('agent', agentRemarkCodes);
             recalcExcelIfLoaded();
             pushNameListToCloud('agent', list);
+            pushAgentNamesToCloud();
         }
 
         // Status yang menandakan Backlog MelPlus. Ia hanya dikira jika lajur
@@ -1385,6 +1386,38 @@
             recalcExcelIfLoaded();
         }
 
+        // Nama pemilik kod agent daripada Firestore — untuk semua pelayar
+        function applyAgentNamesFromRemote(incoming) {
+            if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return;
+            let changed = false;
+            Object.keys(incoming).forEach((code) => {
+                const name = String(incoming[code] || '').trim();
+                if (name && agentCodeNames[code] !== name) {
+                    agentCodeNames[code] = name;
+                    changed = true;
+                }
+            });
+            if (!changed) return;
+            saveAgentCodeNames();
+            renderNamesList('agent', agentRemarkCodes);
+        }
+
+        async function pushAgentNamesToCloud() {
+            if (!db || !currentUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'config', 'lists'), {
+                    agentNames: agentCodeNames,
+                    updatedBy: currentUser.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (err) {
+                console.warn('Gagal menyimpan nama agent ke Firestore:', err);
+                showToast('Nama agent disimpan pada peranti ini sahaja (gagal segerak).', 'info');
+                return false;
+            }
+        }
+
         function subscribeNameLists() {
             if (!db) return;
             if (nameListsUnsub) {
@@ -1399,6 +1432,7 @@
                     applyNameListFromRemote('ppl', data.ppl);
                     applyNameListFromRemote('psm', data.psm);
                     applyNameListFromRemote('agent', data.agent);
+                    applyAgentNamesFromRemote(data.agentNames);
                 }, (err) => {
                     console.warn('Gagal membaca senarai nama dari Firestore:', err);
                 });
@@ -1407,8 +1441,7 @@
             }
         }
 
-        async function pushNameListToCloud(kind, list) {
-            if (!db) {
+        async function pushNameListToCloud(kind, list) {            if (!db) {
                 showToast('Penyegerakan tidak aktif — Fail Firebase tidak dimuatkan.', 'info');
                 return false;
             }
@@ -3088,6 +3121,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                         });
                     }
                     saveAgentCodeNames();
+                    pushAgentNamesToCloud();
                     renderNamesList('agent', agentRemarkCodes);
                 }
 
@@ -3519,13 +3553,17 @@ Arahan gaya laporan: ${toneInstruction}`;
 
             listEl.innerHTML = names.map((name, idx) => {
                 const hasName = prefix === 'agent' && !!agentCodeNames[name];
-                const label = hasName ? `${name} (${agentCodeNames[name]})` : name;
+                const plainLabel = hasName ? `${name} (${agentCodeNames[name]})` : name;
+                // Kod kekal warna asal; nama pemilik dipaparkan biru
+                const labelHtml = hasName
+                    ? `${escapeHtml(name)} <span class="text-blue-600 font-bold">(${escapeHtml(agentCodeNames[name])})</span>`
+                    : escapeHtml(name);
                 const labelClass = hasName
                     ? 'text-[9px] font-semibold text-slate-700 leading-tight break-words'
                     : 'text-[9px] font-semibold text-slate-700 truncate';
                 return `
                 <div class="flex items-center justify-between gap-1 bg-white border border-red-200 rounded px-1.5 py-1">
-                    <span class="${labelClass}" title="${escapeHtml(label)}">${idx + 1}. ${escapeHtml(label)}</span>
+                    <span class="${labelClass}" title="${escapeHtml(plainLabel)}">${idx + 1}. ${labelHtml}</span>
                     <button type="button" data-remove-name="${idx}" data-panel="${prefix}" title="Padam nama"
                         class="text-[9px] text-red-500 hover:text-red-700 font-bold px-1 shrink-0 cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
