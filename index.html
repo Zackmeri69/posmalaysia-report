@@ -954,6 +954,43 @@
         let agentRemarkCodes = loadStoredNames(AGENT_CODES_STORAGE_KEY) || AGENT_CODE_DEFAULTS.slice();
         let agentRemarkCodesLC = agentRemarkCodes.map(c => c.toLowerCase());
 
+        // Nama pemilik kod agent — RUJUKAN PAPARAN SAHAJA (bukan asas kiraan).
+        // Diambil daripada teks di lajur Tracking Remark semasa import Excel.
+        const AGENT_CODE_NAMES_KEY = 'pos_agent_code_names';
+
+        function loadStoredAgentCodeNames() {
+            try {
+                const raw = localStorage.getItem(AGENT_CODE_NAMES_KEY);
+                if (!raw) return {};
+                const obj = JSON.parse(raw);
+                if (obj && typeof obj === 'object' && !Array.isArray(obj)) return obj;
+            } catch (err) { /* abaikan */ }
+            return {};
+        }
+
+        let agentCodeNames = loadStoredAgentCodeNames();
+
+        function saveAgentCodeNames() {
+            try { localStorage.setItem(AGENT_CODE_NAMES_KEY, JSON.stringify(agentCodeNames)); } catch (err) { /* abaikan */ }
+        }
+
+        // Ambil bahagian teks yang menjadi nama selepas (atau sebelum) kod dalam remark
+        function extractNameForCode(remark, code) {
+            const escaped = String(code).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = new RegExp(escaped, 'i').exec(remark);
+            if (!match) return '';
+            const tidy = (s) => String(s)
+                .replace(/^[\s\-–—:|,;/.]+/, '')
+                .replace(/[\s\-–—:|,;/.]+$/, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const after = tidy(remark.slice(match.index + match[0].length));
+            if (after.length >= 3) return after;
+            const before = tidy(remark.slice(0, match.index));
+            return before.length >= 3 ? before : '';
+        }
+
         function setAgentCodes(list) {
             agentRemarkCodes = list;
             agentRemarkCodesLC = list.map(c => c.toLowerCase());
@@ -3002,6 +3039,25 @@ Arahan gaya laporan: ${toneInstruction}`;
                     }
                 }
 
+                // Kumpul nama pemilik kod agent daripada lajur Tracking Remark.
+                // Nama ini HANYA untuk paparan rujukan — kiraan tetap berdasarkan kod.
+                if (detectedRemarkColIndex !== -1) {
+                    for (let i = startRow; i < currentExcelRows.length; i++) {
+                        const row = currentExcelRows[i];
+                        if (!row) continue;
+                        const rawRemark = String(row[detectedRemarkColIndex] ?? '');
+                        if (!rawRemark) continue;
+                        agentRemarkCodes.forEach((code) => {
+                            if (agentCodeNames[code]) return;
+                            if (rawRemark.toLowerCase().indexOf(code.toLowerCase()) === -1) return;
+                            const found = extractNameForCode(rawRemark, code);
+                            if (found) agentCodeNames[code] = found;
+                        });
+                    }
+                    saveAgentCodeNames();
+                    renderNamesList('agent', agentRemarkCodes);
+                }
+
                 inputOutscan.value = totalMatched;
                 inputAgentCombined.value = String(agentTotal);
                 inputBacklogMelplus.value = String(melplusTotal);
@@ -3428,14 +3484,21 @@ Arahan gaya laporan: ${toneInstruction}`;
                 return;
             }
 
-            listEl.innerHTML = names.map((name, idx) => `
+            listEl.innerHTML = names.map((name, idx) => {
+                const hasName = prefix === 'agent' && !!agentCodeNames[name];
+                const label = hasName ? `${name} (${agentCodeNames[name]})` : name;
+                const labelClass = hasName
+                    ? 'text-[9px] font-semibold text-slate-700 leading-tight break-words'
+                    : 'text-[9px] font-semibold text-slate-700 truncate';
+                return `
                 <div class="flex items-center justify-between gap-1 bg-white border border-red-200 rounded px-1.5 py-1">
-                    <span class="text-[9px] font-semibold text-slate-700 truncate" title="${escapeHtml(name)}">${idx + 1}. ${escapeHtml(name)}</span>
+                    <span class="${labelClass}" title="${escapeHtml(label)}">${idx + 1}. ${escapeHtml(label)}</span>
                     <button type="button" data-remove-name="${idx}" data-panel="${prefix}" title="Padam nama"
                         class="text-[9px] text-red-500 hover:text-red-700 font-bold px-1 shrink-0 cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
 
         function showNamesError(el, message) {
@@ -3499,7 +3562,12 @@ Arahan gaya laporan: ${toneInstruction}`;
             if (titleEl) {
                 titleEl.textContent = ((action === 'add') ? 'Sahkan Tambah ' : 'Sahkan Padam ') + cfg.title;
             }
-            if (textEl) textEl.textContent = name;
+            if (textEl) {
+                const displayName = (prefix === 'agent' && agentCodeNames[name])
+                    ? `${name} (${agentCodeNames[name]})`
+                    : name;
+                textEl.textContent = displayName;
+            }
             if (iconEl) {
                 iconEl.className = (action === 'add')
                     ? 'fa-solid fa-user-plus text-emerald-600 text-lg mt-0.5'
