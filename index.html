@@ -803,6 +803,7 @@
         let auth = null;
         let currentUser = null;
         let recordUnsubscribe = null;
+        let accessCodeUnsub = null;
         let savedRecordsMap = {}; // Simpan rekod dalam memori untuk rujukan pantas semasa tukar tarikh
         let autoSaveTimeout = null;
         let isProgrammaticUpdate = false;
@@ -1213,6 +1214,61 @@
             setAutosaveStatus('Auto-Save Aktif', 'ok');
             updateAccountBox(user);
             showAuthGate(false);
+            subscribeAccessCode();
+        }
+
+        // --- KOD AKSES DISEGERAK MELALUI FIRESTORE (semua peranti) ---
+        function isAdminUser(user) {
+            return !!user && String(user.email || '').toLowerCase() === ADMIN_EMAIL;
+        }
+
+        function subscribeAccessCode() {
+            if (!db) return;
+            if (accessCodeUnsub) {
+                try { accessCodeUnsub(); } catch (err) { /* abaikan */ }
+                accessCodeUnsub = null;
+            }
+            try {
+                const ref = doc(db, 'artifacts', appId, 'config', 'access_code');
+                accessCodeUnsub = onSnapshot(ref, (snap) => {
+                    if (!snap.exists()) return;
+                    const remote = String((snap.data() || {}).code || '').trim();
+                    if (remote.length >= 4 && remote !== accessCode) {
+                        accessCode = remote;
+                        try { localStorage.setItem(ACCESS_CODE_STORAGE_KEY, remote); } catch (err) { /* abaikan */ }
+                        relockAllNamePanels();
+                        showToast('Kod akses dikemas kini oleh pentadbir.', 'info');
+                    }
+                }, (err) => {
+                    console.warn('Gagal membaca kod akses dari Firestore:', err);
+                });
+            } catch (err) {
+                console.warn('Gagal melanggan kod akses:', err);
+            }
+        }
+
+        function stopAccessCodeSync() {
+            if (accessCodeUnsub) {
+                try { accessCodeUnsub(); } catch (err) { /* abaikan */ }
+                accessCodeUnsub = null;
+            }
+        }
+
+        // Simpan kod: setempat (localStorage) + Firestore untuk semua peranti
+        async function saveAccessCode(newCode) {
+            setAccessCode(newCode);
+            if (!db || !currentUser || !isAdminUser(currentUser)) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'config', 'access_code'), {
+                    code: newCode,
+                    updatedBy: currentUser.email || '',
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                return true;
+            } catch (err) {
+                console.warn('Gagal menyimpan kod akses ke Firestore:', err);
+                return false;
+            }
         }
 
         function stopRecordSync() {
@@ -1220,6 +1276,7 @@
                 try { recordUnsubscribe(); } catch (err) { /* abaikan */ }
                 recordUnsubscribe = null;
             }
+            stopAccessCodeSync();
             currentUser = null;
             savedRecordsMap = {};
             renderHistoryTable([]);
@@ -3597,7 +3654,7 @@ Arahan gaya laporan: ${toneInstruction}`;
             const cancelBtn = document.getElementById('admin-cancel');
             if (!modal || !form) return;
 
-            form.addEventListener('submit', (e) => {
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const newCodeEl = document.getElementById('admin-new-code');
                 const confirmEl = document.getElementById('admin-confirm-code');
@@ -3616,9 +3673,14 @@ Arahan gaya laporan: ${toneInstruction}`;
                 if (newCode !== confirmCode) return fail('Kod baharu dan pengesahan tidak sama.');
                 if (err) err.classList.add('hidden');
 
-                setAccessCode(newCode);
+                const savedToCloud = await saveAccessCode(newCode);
                 closeAdminModal();
-                showToast('Kod akses baharu disimpan. Panel dikunci semula.', 'success');
+                showToast(
+                    savedToCloud
+                        ? 'Kod akses baharu disimpan untuk semua peranti.'
+                        : 'Kod disimpan pada peranti ini sahaja (Firestore tidak tersedia).',
+                    savedToCloud ? 'success' : 'info'
+                );
             });
 
             if (cancelBtn) cancelBtn.addEventListener('click', closeAdminModal);
