@@ -529,8 +529,12 @@
                                             <label for="input-missort" class="block text-[10px] font-extrabold uppercase tracking-wider text-rose-800 mb-1">
                                                 MISSORT
                                             </label>
-                                            <input type="number" id="input-missort" min="0" placeholder="0" inputmode="numeric"
-                                                class="w-full bg-white border border-rose-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-rose-500">
+                                            <input type="number" id="input-missort" min="0" placeholder="0" inputmode="numeric" readonly
+                                                class="w-full bg-rose-50/60 border border-rose-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-default">
+                                            <p class="text-[9px] text-rose-600 mt-1 leading-tight font-medium">
+                                                Auto: Tracking Remark bermula 4352 + Process Status
+                                                container_loaded / added_to_container
+                                            </p>
                                         </div>
 
                                         <div class="pt-2 mt-1 border-t border-purple-200/80 grid grid-cols-1 gap-1.5">
@@ -3000,6 +3004,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                 let bulkyTotal = 0;
                 let psmTotal = 0;
                 let psmMelplus = 0;
+                let missortTotal = 0;
 
                 // Kehadiran: setiap nama PPL / kod agent mesti muncul dalam lajur Tracking Remark.
                 // Nama atau kod yang tidak ditemui = tidak hadir.
@@ -3050,6 +3055,13 @@ Arahan gaya laporan: ${toneInstruction}`;
                         ? parseWeightValue(row[detectedItemWeightColIndex])
                         : NaN;
                     const isHeavyItem = !isNaN(itemWeight) && itemWeight >= POSLAJU_MAX_WEIGHT;
+
+                    // MISSORT: Tracking Remark bermula dengan "4352" (tepat, bukan 43520)
+                    // DAN Process Status mengandungi "container_loaded" atau "added_to_container".
+                    if (remarkVal.trim().startsWith('4352') && !/^4352\d/.test(remarkVal.trim())
+                        && (statusVal.includes('container_loaded') || statusVal.includes('added_to_container'))) {
+                        missortTotal++;
+                    }
 
                     // Backlog MelPlus: status container_unloaded / force_inbounded / fmmi
                     // DAN lajur Product Type (Report) mengandungi "melplus".
@@ -3128,6 +3140,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                 inputBacklogPoslaju.value = String(poslajuTotal);
                 inputBacklogBulky.value = String(bulkyTotal);
                 inputOutsourcePsm.value = `${psmTotal} (${psmMelplus} melplus)`;
+                inputMissort.value = String(missortTotal);
                 if (agentAttendanceText) {
                     inputAgentAttendance.value = agentAttendanceText;
                 }
@@ -3161,6 +3174,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                     <div class="flex justify-between text-amber-800"><span>Backlog PosLaju:</span><span class="font-bold">${poslajuTotal.toLocaleString('ms-MY')}</span></div>
                     <div class="flex justify-between text-amber-800"><span>Backlog Bulky:</span><span class="font-bold">${bulkyTotal.toLocaleString('ms-MY')}</span></div>
                     <div class="flex justify-between text-teal-800"><span>Outsource/Insource PSM:</span><span class="font-bold">${psmTotal} (${psmMelplus} melplus)</span></div>
+                    <div class="mt-1 pt-1 border-t border-blue-200 flex justify-between text-rose-800"><span>Missort (4352 + container):</span><span class="font-bold">${missortTotal.toLocaleString('ms-MY')}</span></div>
                 `;
 
                 calculateAndPreview();
