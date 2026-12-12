@@ -1214,7 +1214,6 @@
             setAutosaveStatus('Auto-Save Aktif', 'ok');
             updateAccountBox(user);
             showAuthGate(false);
-            subscribeAccessCode();
         }
 
         // --- KOD AKSES DISEGERAK MELALUI FIRESTORE (semua peranti) ---
@@ -1247,13 +1246,6 @@
             }
         }
 
-        function stopAccessCodeSync() {
-            if (accessCodeUnsub) {
-                try { accessCodeUnsub(); } catch (err) { /* abaikan */ }
-                accessCodeUnsub = null;
-            }
-        }
-
         // Simpan kod: setempat (localStorage) + Firestore untuk semua peranti
         async function saveAccessCode(newCode) {
             setAccessCode(newCode);
@@ -1276,12 +1268,24 @@
                 try { recordUnsubscribe(); } catch (err) { /* abaikan */ }
                 recordUnsubscribe = null;
             }
-            stopAccessCodeSync();
+            // Langganan kod akses dikekalkan walaupun log keluar, supaya kod
+            // terkini masih digunakan oleh pengguna tanpa akaun.
             currentUser = null;
             savedRecordsMap = {};
             renderHistoryTable([]);
             setAutosaveStatus('Belum log masuk', 'off');
             updateAccountBox(null);
+
+            // Tutup semua panel & popup apabila log keluar
+            relockAllNamePanels();
+            ['psm', 'ppl', 'agent'].forEach((prefix) => {
+                const body = document.getElementById(`${prefix}-panel-body`);
+                const chevron = document.getElementById(`${prefix}-panel-chevron`);
+                if (body) body.classList.add('hidden');
+                if (chevron) chevron.style.transform = '';
+            });
+            if (typeof closeNameConfirm === 'function') closeNameConfirm();
+            if (typeof closeAdminModal === 'function') closeAdminModal();
         }
 
         // --- INISIALISASI FIREBASE & AUTO-SAVE LISTENER ---
@@ -1295,6 +1299,10 @@
                 const app = initializeApp(fbConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
+
+                // Kod akses dibaca tanpa mengira status log masuk — supaya pengguna
+                // yang membuka aplikasi tanpa akaun tetap menerima kod terkini.
+                subscribeAccessCode();
 
                 if (usingPlatformConfig) {
                     // Mod asal platform (Google AI Studio): token atau anonymous automatik
@@ -3404,6 +3412,11 @@ Arahan gaya laporan: ${toneInstruction}`;
             renderNamesList(prefix, cfg.getNames());
 
             toggle.addEventListener('click', () => {
+                // Panel hanya boleh dibuka selepas log masuk
+                if (!currentUser) {
+                    showToast('Sila log masuk terlebih dahulu untuk membuka panel senarai.', 'error');
+                    return;
+                }
                 const isHidden = body.classList.toggle('hidden');
                 if (chevron) chevron.style.transform = isHidden ? '' : 'rotate(180deg)';
                 if (!isHidden) renderNamesList(prefix, cfg.getNames());
@@ -3412,6 +3425,10 @@ Arahan gaya laporan: ${toneInstruction}`;
             if (codeForm) {
                 codeForm.addEventListener('submit', (e) => {
                     e.preventDefault();
+                    if (!currentUser) {
+                        showToast('Sila log masuk terlebih dahulu untuk membuka panel senarai.', 'error');
+                        return;
+                    }
                     const entered = (codeInput ? codeInput.value : '').trim().toUpperCase();
                     if (entered && entered === accessCode.toUpperCase()) {
                         unlockedNamePanels.add(prefix);
