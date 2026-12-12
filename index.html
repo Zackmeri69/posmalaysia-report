@@ -100,6 +100,80 @@
         </div>
     </div>
 
+    <!-- Popup Permintaan Reset Kod Akses -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5">
+            <div class="flex items-start gap-2.5 mb-3">
+                <i class="fa-solid fa-envelope-open-text text-red-600 text-lg mt-0.5"></i>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-slate-800">Permintaan Reset Kod Akses</h3>
+                    <p class="text-[10px] text-slate-500">Hantar permintaan kepada pentadbir</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">E-mel pentadbir</p>
+                <p class="text-xs font-bold text-slate-800">zackmeri69@gmail.com</p>
+                <p class="text-[10px] text-slate-600 leading-snug mt-1">
+                    Subjek: Permintaan reset kod akses — Panel <span id="reset-modal-panel">PSM</span>
+                </p>
+            </div>
+
+            <div class="space-y-2">
+                <a id="reset-gmail" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full flex items-center justify-center gap-2 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors">
+                    <i class="fa-solid fa-paper-plane"></i> Buka Gmail (web)
+                </a>
+                <button type="button" id="reset-mailto"
+                    class="w-full flex items-center justify-center gap-2 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
+                    <i class="fa-solid fa-envelope"></i> Guna aplikasi e-mel
+                </button>
+                <button type="button" id="reset-copy"
+                    class="w-full py-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-700 underline">Salin alamat e-mel</button>
+                <button type="button" id="reset-close"
+                    class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Admin: Tukar Kod Akses -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5">
+            <div class="flex items-start gap-2.5 mb-3">
+                <i class="fa-solid fa-user-shield text-red-600 text-lg mt-0.5"></i>
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-slate-800">Tetapan Admin</h3>
+                    <p class="text-[10px] text-slate-500">Tukar kod akses untuk ketiga-tiga panel senarai</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Kod akses semasa</p>
+                <p id="admin-current-code" class="text-sm font-black tracking-wider text-slate-800">DCS2026</p>
+            </div>
+
+            <form id="admin-code-form" class="space-y-2">
+                <div>
+                    <label for="admin-new-code" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kod akses baharu</label>
+                    <input type="text" id="admin-new-code" autocomplete="off" placeholder="Sekurang-kurangnya 4 aksara"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+                <div>
+                    <label for="admin-confirm-code" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Sahkan kod baharu</label>
+                    <input type="text" id="admin-confirm-code" autocomplete="off" placeholder="Taip semula kod baharu"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                </div>
+                <p id="admin-code-error" class="hidden text-[10px] text-red-600 font-semibold"></p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="admin-cancel"
+                        class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">Batal</button>
+                    <button type="submit"
+                        class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors">Simpan Kod</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Header Tema Pos Malaysia (Merah & Gelap) -->
     <header class="bg-gradient-to-r from-red-700 via-red-600 to-red-800 text-white shadow-lg">
         <div class="max-w-3xl mx-auto px-4 py-6 flex items-center justify-between">
@@ -118,6 +192,10 @@
                 </span>
                 <div id="account-box" class="hidden items-center gap-2">
                     <span id="account-email" class="text-[11px] font-semibold text-red-100 truncate max-w-[90px] sm:max-w-[180px]"></span>
+                    <button type="button" id="btn-admin" title="Tetapan pentadbir"
+                        class="hidden text-[11px] font-bold bg-white text-red-700 hover:bg-red-50 px-2.5 py-1 rounded-full border border-red-300 transition-colors items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-user-shield"></i> Admin
+                    </button>
                     <button type="button" id="btn-logout" title="Log keluar"
                         class="text-[11px] font-bold bg-red-900/60 hover:bg-red-900 text-white px-2.5 py-1 rounded-full border border-red-400/30 transition-colors flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
@@ -222,46 +300,46 @@
                                 </div>
                             </div>
 
-                            <!-- Panel Senarai Nama PSM (buka dengan kod akses) -->
-                            <div class="mt-2 border border-slate-300 rounded-lg bg-white/80 overflow-hidden">
-                                <button type="button" id="psm-panel-toggle"
-                                    class="w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 hover:text-slate-800 transition-colors">
+                            <!-- Panel Senarai Nama PPL (buka dengan kod akses) -->
+                            <div class="mt-2 border border-red-200 rounded-lg bg-red-50 overflow-hidden">
+                                <button type="button" id="ppl-panel-toggle"
+                                    class="w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-red-700 hover:text-red-900 transition-colors">
                                     <span class="flex items-center gap-1.5">
-                                        <i class="fa-solid fa-users-gear text-slate-400"></i>
-                                        Senarai Nama PSM
-                                        <span id="psm-names-count" class="text-slate-400 font-bold normal-case">(26)</span>
+                                        <i class="fa-solid fa-users text-red-500"></i>
+                                        Senarai Nama PPL
+                                        <span id="ppl-names-count" class="text-red-500 font-bold normal-case">(6)</span>
                                     </span>
-                                    <i id="psm-panel-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+                                    <i id="ppl-panel-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
                                 </button>
 
-                                <div id="psm-panel-body" class="hidden px-2.5 pb-2.5 space-y-2">
+                                <div id="ppl-panel-body" class="hidden px-2.5 pb-2.5 space-y-2">
                                     <!-- Borang kod akses -->
-                                    <div id="psm-lock-box" class="space-y-1">
-                                        <form id="psm-code-form" class="flex gap-1.5">
-                                            <input type="password" id="psm-code-input" placeholder="Kod akses" autocomplete="off"
-                                                class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-slate-500">
+                                    <div id="ppl-lock-box" class="space-y-1">
+                                        <form id="ppl-code-form" class="flex gap-1.5">
+                                            <input type="password" id="ppl-code-input" placeholder="Kod akses" autocomplete="off"
+                                                class="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-slate-500">
                                             <button type="submit"
                                                 class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-md transition-colors">Buka</button>
                                         </form>
-                                        <p id="psm-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
-                                        <button type="button" id="psm-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
+                                        <p id="ppl-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                        <button type="button" id="ppl-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
                                             Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
                                         </button>
                                     </div>
 
                                     <!-- Editor nama (selepas kod sah) -->
-                                    <div id="psm-editor" class="hidden space-y-1.5">
-                                        <form id="psm-add-form" class="flex gap-1.5">
-                                            <input type="text" id="psm-new-name" placeholder="Nama penuh baharu" autocomplete="off"
-                                                class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-emerald-500">
+                                    <div id="ppl-editor" class="hidden space-y-1.5">
+                                        <form id="ppl-add-form" class="flex gap-1.5">
+                                            <input type="text" id="ppl-new-name" placeholder="Nama penuh baharu" autocomplete="off"
+                                                class="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-emerald-500">
                                             <button type="submit"
                                                 class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-md transition-colors whitespace-nowrap">Tambah</button>
                                         </form>
-                                        <p id="psm-add-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
-                                        <div id="psm-names-list" class="max-h-40 overflow-y-auto space-y-0.5 border-t border-slate-200 pt-1.5"></div>
+                                        <p id="ppl-add-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                        <div id="ppl-names-list" class="max-h-40 overflow-y-auto space-y-0.5 border-t border-red-200 pt-1.5"></div>
                                         <div class="flex items-center justify-between pt-1 gap-2">
-                                            <button type="button" id="psm-restore-default" class="text-[9px] font-semibold text-slate-500 hover:text-red-600 underline">Pulihkan senarai asal</button>
-                                            <button type="button" id="psm-lock" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+                                            <button type="button" id="ppl-restore-default" class="text-[9px] font-semibold text-slate-500 hover:text-red-600 underline">Pulihkan senarai asal</button>
+                                            <button type="button" id="ppl-lock" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1">
                                                 <i class="fa-solid fa-lock text-[8px]"></i> Kunci semula
                                             </button>
                                         </div>
@@ -317,6 +395,53 @@
                                             <input type="text" id="input-agent-attendance" placeholder="Contoh: EP: 2 | FLEX: 2 | OO: 1"
                                                 class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-500">
                                         </div>
+
+                                        <!-- Panel Senarai Kod Agent (buka dengan kod akses) -->
+                                        <div class="border border-red-200 rounded-lg bg-red-50 overflow-hidden">
+                                            <button type="button" id="agent-panel-toggle"
+                                                class="w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-red-700 hover:text-red-900 transition-colors">
+                                                <span class="flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-hashtag text-red-500"></i>
+                                                    Senarai Kod Agent
+                                                    <span id="agent-names-count" class="text-red-500 font-bold normal-case">(9)</span>
+                                                </span>
+                                                <i id="agent-panel-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+                                            </button>
+
+                                            <div id="agent-panel-body" class="hidden px-2.5 pb-2.5 space-y-2">
+                                                <!-- Borang kod akses -->
+                                                <div id="agent-lock-box" class="space-y-1">
+                                                    <form id="agent-code-form" class="flex gap-1.5">
+                                                        <input type="password" id="agent-code-input" placeholder="Kod akses" autocomplete="off"
+                                                            class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-slate-500">
+                                                        <button type="submit"
+                                                            class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-md transition-colors">Buka</button>
+                                                    </form>
+                                                    <p id="agent-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                                    <button type="button" id="agent-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
+                                                        Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
+                                                    </button>
+                                                </div>
+
+                                                <!-- Editor kod (selepas kod sah) -->
+                                                <div id="agent-editor" class="hidden space-y-1.5">
+                                                    <form id="agent-add-form" class="flex gap-1.5">
+                                                        <input type="text" id="agent-new-name" placeholder="Kod agent baharu" autocomplete="off"
+                                                            class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-emerald-500">
+                                                        <button type="submit"
+                                                            class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-md transition-colors whitespace-nowrap">Tambah</button>
+                                                    </form>
+                                                    <p id="agent-add-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                                        <div id="agent-names-list" class="max-h-40 overflow-y-auto space-y-0.5 border-t border-red-200 pt-1.5"></div>
+                                                    <div class="flex items-center justify-between pt-1 gap-2">
+                                                        <button type="button" id="agent-restore-default" class="text-[9px] font-semibold text-slate-500 hover:text-red-600 underline">Pulihkan senarai asal</button>
+                                                        <button type="button" id="agent-lock" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+                                                            <i class="fa-solid fa-lock text-[8px]"></i> Kunci semula
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div>
                                             <label for="input-outsource-psm" class="block text-[10px] font-extrabold uppercase tracking-wider text-purple-800 mb-1">
                                                 OUTSOURCE/INSOURCE PSM
@@ -324,6 +449,54 @@
                                             <input type="text" id="input-outsource-psm" placeholder="Masukkan maklumat PSM..."
                                                 class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-500">
                                         </div>
+
+                                        <!-- Panel Senarai Nama PSM (buka dengan kod akses) -->
+                                        <div class="border border-red-200 rounded-lg bg-red-50 overflow-hidden">
+                                            <button type="button" id="psm-panel-toggle"
+                                                class="w-full flex items-center justify-between px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-red-700 hover:text-red-900 transition-colors">
+                                                <span class="flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-users-gear text-red-500"></i>
+                                                    Senarai Nama PSM
+                                                    <span id="psm-names-count" class="text-red-500 font-bold normal-case">(26)</span>
+                                                </span>
+                                                <i id="psm-panel-chevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+                                            </button>
+
+                                            <div id="psm-panel-body" class="hidden px-2.5 pb-2.5 space-y-2">
+                                                <!-- Borang kod akses -->
+                                                <div id="psm-lock-box" class="space-y-1">
+                                                    <form id="psm-code-form" class="flex gap-1.5">
+                                                        <input type="password" id="psm-code-input" placeholder="Kod akses" autocomplete="off"
+                                                            class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-slate-500">
+                                                        <button type="submit"
+                                                            class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold rounded-md transition-colors">Buka</button>
+                                                    </form>
+                                                    <p id="psm-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                                    <button type="button" id="psm-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
+                                                        Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
+                                                    </button>
+                                                </div>
+
+                                                <!-- Editor nama (selepas kod sah) -->
+                                                <div id="psm-editor" class="hidden space-y-1.5">
+                                                    <form id="psm-add-form" class="flex gap-1.5">
+                                                        <input type="text" id="psm-new-name" placeholder="Nama penuh baharu" autocomplete="off"
+                                                            class="flex-1 min-w-0 px-2 py-1 bg-slate-50 border border-slate-300 rounded-md text-[11px] font-semibold focus:outline-none focus:border-emerald-500">
+                                                        <button type="submit"
+                                                            class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-md transition-colors whitespace-nowrap">Tambah</button>
+                                                    </form>
+                                                    <p id="psm-add-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
+                                                    <div id="psm-names-list" class="max-h-40 overflow-y-auto space-y-0.5 border-t border-red-200 pt-1.5"></div>
+                                                    <div class="flex items-center justify-between pt-1 gap-2">
+                                                        <button type="button" id="psm-restore-default" class="text-[9px] font-semibold text-slate-500 hover:text-red-600 underline">Pulihkan senarai asal</button>
+                                                        <button type="button" id="psm-lock" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+                                                            <i class="fa-solid fa-lock text-[8px]"></i> Kunci semula
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <div>
                                             <label for="input-outsource-po" class="block text-[10px] font-extrabold uppercase tracking-wider text-purple-800 mb-1">
                                                 OUTSOURCE/INSOURCE PO
@@ -691,6 +864,7 @@
         const accountBox = document.getElementById('account-box');
         const accountEmail = document.getElementById('account-email');
         const btnLogout = document.getElementById('btn-logout');
+        const btnAdmin = document.getElementById('btn-admin');
         let authMode = 'login';
 
         // --- ELEMEN EXCEL OUTSCAN ---
@@ -709,16 +883,57 @@
         let detectedProductTypeColIndex = -1;
         let detectedItemWeightColIndex = -1;
 
-        // Nama yang dikira pada lajur Process Status (padanan teks pada lajur Tracking Remark)
-        const PROCESS_OWNER_NAMES = ['zamree', 'suhaimi', 'azaman', 'razak', 'raffie', 'syakirin'];
-        const PROCESS_OWNER_LABELS = PROCESS_OWNER_NAMES.map(n => n.charAt(0).toUpperCase() + n.slice(1));
+        // Nama PPL yang dikira pada lajur Process Status (padanan teks pada lajur Tracking Remark).
+        // Senarai ini boleh diedit melalui panel "Senarai Nama PPL" (kod akses).
+        const PROCESS_OWNER_DEFAULTS = ['zamree', 'suhaimi', 'azaman', 'razak', 'raffie', 'syakirin'];
+        const PPL_NAMES_STORAGE_KEY = 'pos_ppl_names_v1';
 
-        // Kod Outsource Agent yang dikira pada lajur Process Status (padanan teks pada lajur Tracking Remark)
-        const AGENT_REMARK_CODES = [
+        function normalizePplName(value) {
+            return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        function loadStoredNames(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length > 0 && arr.every(n => typeof n === 'string' && n.trim())) {
+                    return arr.map(n => n.trim());
+                }
+            } catch (err) { /* abaikan */ }
+            return null;
+        }
+
+        function saveStoredNames(key, list) {
+            try { localStorage.setItem(key, JSON.stringify(list)); } catch (err) { /* abaikan */ }
+        }
+
+        let pplOwnerNames = loadStoredNames(PPL_NAMES_STORAGE_KEY) || PROCESS_OWNER_DEFAULTS.slice();
+        let pplOwnerNorms = pplOwnerNames.map(normalizePplName);
+        let pplOwnerLabels = pplOwnerNames.map(n => n.charAt(0).toUpperCase() + n.slice(1));
+
+        // Kod Outsource Agent yang dikira pada lajur Process Status (padanan teks pada lajur Tracking Remark).
+        // Senarai ini boleh diedit melalui panel "Senarai Kod Agent" (kod akses).
+        const AGENT_CODE_DEFAULTS = [
             'PC250911254', 'PW20051376', 'PC260112084', 'PC241210112', 'PC24099152',
             'PW20051636', 'PC260212244', 'PC24048777', 'PC260512653'
         ];
-        const AGENT_REMARK_CODES_LC = AGENT_REMARK_CODES.map(c => c.toLowerCase());
+        const AGENT_CODES_STORAGE_KEY = 'pos_agent_codes_v1';
+
+        function normalizeAgentCode(value) {
+            return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+        }
+
+        let agentRemarkCodes = loadStoredNames(AGENT_CODES_STORAGE_KEY) || AGENT_CODE_DEFAULTS.slice();
+        let agentRemarkCodesLC = agentRemarkCodes.map(c => c.toLowerCase());
+
+        function setAgentCodes(list) {
+            agentRemarkCodes = list;
+            agentRemarkCodesLC = list.map(c => c.toLowerCase());
+            saveStoredNames(AGENT_CODES_STORAGE_KEY, list);
+            renderNamesList('agent', agentRemarkCodes);
+            recalcExcelIfLoaded();
+        }
 
         // Status yang menandakan Backlog MelPlus. Ia hanya dikira jika lajur
         // Product Type (Report) baris tersebut mengandungi teks "melplus".
@@ -777,39 +992,68 @@
 
         // --- SENARAI NAMA PSM (boleh diedit, disimpan dalam pelayar) ---
         const PSM_NAMES_STORAGE_KEY = 'pos_psm_names_v1';
-        const PSM_ACCESS_CODE = 'DCS2026';
         const PSM_RESET_EMAIL = 'zackmeri69@gmail.com';
-        let psmPanelUnlocked = false;
+        const ADMIN_EMAIL = 'zackmeri69@gmail.com';
+        const ACCESS_CODE_DEFAULT = 'DCS2026';
+        const ACCESS_CODE_STORAGE_KEY = 'pos_access_code_v1';
+
+        function loadAccessCode() {
+            try {
+                const saved = (localStorage.getItem(ACCESS_CODE_STORAGE_KEY) || '').trim();
+                if (saved.length >= 4) return saved;
+            } catch (err) { /* localStorage tidak tersedia */ }
+            return ACCESS_CODE_DEFAULT;
+        }
+
+        let accessCode = loadAccessCode();
+
+        function setAccessCode(next) {
+            accessCode = String(next || '').trim();
+            try { localStorage.setItem(ACCESS_CODE_STORAGE_KEY, accessCode); } catch (err) { /* abaikan */ }
+            relockAllNamePanels();
+        }
+
+        function relockAllNamePanels() {
+            ['psm', 'ppl', 'agent'].forEach((prefix) => {
+                unlockedNamePanels.delete(prefix);
+                const editor = document.getElementById(`${prefix}-editor`);
+                const lockBox = document.getElementById(`${prefix}-lock-box`);
+                const addError = document.getElementById(`${prefix}-add-error`);
+                if (editor) editor.classList.add('hidden');
+                if (lockBox) lockBox.classList.remove('hidden');
+                if (addError) addError.classList.add('hidden');
+            });
+        }
 
         function loadStoredPsmNames() {
-            try {
-                const raw = localStorage.getItem(PSM_NAMES_STORAGE_KEY);
-                if (!raw) return null;
-                const arr = JSON.parse(raw);
-                if (Array.isArray(arr) && arr.length > 0 && arr.every(n => typeof n === 'string' && n.trim())) {
-                    return arr.map(n => n.trim());
-                }
-            } catch (err) { /* localStorage tidak tersedia — guna senarai asal */ }
-            return null;
+            return loadStoredNames(PSM_NAMES_STORAGE_KEY);
         }
 
         let psmOwnerNames = loadStoredPsmNames() || PSM_DEFAULT_NAMES.slice();
         let psmOwnerNamesNorm = psmOwnerNames.map(normalizeRemarkText);
 
         function savePsmNames(list) {
-            try { localStorage.setItem(PSM_NAMES_STORAGE_KEY, JSON.stringify(list)); } catch (err) { /* abaikan */ }
+            saveStoredNames(PSM_NAMES_STORAGE_KEY, list);
         }
 
         function setPsmNames(list) {
             psmOwnerNames = list;
             psmOwnerNamesNorm = list.map(normalizeRemarkText);
             savePsmNames(list);
+            renderNamesList('psm', psmOwnerNames);
+            recalcExcelIfLoaded();
+        }
 
-            const countEl = document.getElementById('psm-names-count');
-            if (countEl) countEl.textContent = `(${list.length})`;
-            renderPsmNameList();
+        function setPplNames(list) {
+            pplOwnerNames = list;
+            pplOwnerNorms = list.map(normalizePplName);
+            pplOwnerLabels = list.map(n => n.charAt(0).toUpperCase() + n.slice(1));
+            saveStoredNames(PPL_NAMES_STORAGE_KEY, list);
+            renderNamesList('ppl', pplOwnerNames);
+            recalcExcelIfLoaded();
+        }
 
-            // Kira semula kiraan Excel jika fail sudah dimuatkan
+        function recalcExcelIfLoaded() {
             if (typeof currentExcelRows !== 'undefined' && currentExcelRows.length) {
                 try { sumSelectedExcelColumn(false); } catch (err) { /* abaikan */ }
             }
@@ -913,10 +1157,21 @@
                 accountBox.classList.remove('hidden');
                 accountBox.classList.add('flex');
                 if (accountEmail) accountEmail.textContent = user.email || user.uid;
+
+                // Butang Admin hanya untuk e-mel pentadbir
+                const isAdmin = String(user.email || '').toLowerCase() === ADMIN_EMAIL;
+                if (btnAdmin) {
+                    btnAdmin.classList.toggle('hidden', !isAdmin);
+                    btnAdmin.classList.toggle('flex', isAdmin);
+                }
             } else {
                 accountBox.classList.add('hidden');
                 accountBox.classList.remove('flex');
                 if (accountEmail) accountEmail.textContent = '';
+                if (btnAdmin) {
+                    btnAdmin.classList.add('hidden');
+                    btnAdmin.classList.remove('flex');
+                }
             }
         }
 
@@ -2452,7 +2707,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                     out_for_return: 0
                 };
                 const perOwner = {};
-                PROCESS_OWNER_NAMES.forEach(name => { perOwner[name] = 0; });
+                pplOwnerNorms.forEach(name => { perOwner[name] = 0; });
                 let totalMatched = 0;
                 let agentTotal = 0;
                 let melplusTotal = 0;
@@ -2470,29 +2725,29 @@ Arahan gaya laporan: ${toneInstruction}`;
                 let absentCodes = [];
                 let absentOwners = [];
                 if (detectedRemarkColIndex !== -1) {
-                    const seenCodes = AGENT_REMARK_CODES.map(() => false);
-                    const seenOwners = PROCESS_OWNER_NAMES.map(() => false);
+                    const seenCodes = agentRemarkCodes.map(() => false);
+                    const seenOwners = pplOwnerNorms.map(() => false);
                     for (let i = startRow; i < currentExcelRows.length; i++) {
                         const row = currentExcelRows[i];
                         if (!row) continue;
                         const rv = String(row[detectedRemarkColIndex] ?? '').toLowerCase();
                         if (!rv) continue;
-                        AGENT_REMARK_CODES_LC.forEach((code, idx) => {
+                        agentRemarkCodesLC.forEach((code, idx) => {
                             if (!seenCodes[idx] && rv.includes(code)) seenCodes[idx] = true;
                         });
-                        PROCESS_OWNER_NAMES.forEach((name, idx) => {
+                        pplOwnerNorms.forEach((name, idx) => {
                             if (!seenOwners[idx] && rv.includes(name)) seenOwners[idx] = true;
                         });
                     }
-                    AGENT_REMARK_CODES.forEach((code, idx) => {
+                    agentRemarkCodes.forEach((code, idx) => {
                         (seenCodes[idx] ? presentCodes : absentCodes).push(code);
                     });
-                    agentAttendanceText = `${presentCodes.length}/${AGENT_REMARK_CODES.length}`;
+                    agentAttendanceText = `${presentCodes.length}/${agentRemarkCodes.length}`;
 
-                    PROCESS_OWNER_LABELS.forEach((label, idx) => {
+                    pplOwnerLabels.forEach((label, idx) => {
                         if (!seenOwners[idx]) absentOwners.push(label);
                     });
-                    pplAttendanceText = `${PROCESS_OWNER_NAMES.length - absentOwners.length}/${PROCESS_OWNER_NAMES.length}`;
+                    pplAttendanceText = `${pplOwnerNorms.length - absentOwners.length}/${pplOwnerNorms.length}`;
                 }
 
                 for (let i = startRow; i < currentExcelRows.length; i++) {
@@ -2539,8 +2794,8 @@ Arahan gaya laporan: ${toneInstruction}`;
 
                     if (!Object.prototype.hasOwnProperty.call(counts, statusVal)) continue;
 
-                    // Kira jika Tracking Remark mengandungi mana-mana nama (Zamree, Suhaimi, Azaman, Razak, Raffie, Syakirin)
-                    const ownerName = PROCESS_OWNER_NAMES.find(name => remarkVal.includes(name));
+                    // Kira jika Tracking Remark mengandungi mana-mana nama PPL
+                    const ownerName = pplOwnerNorms.find(name => remarkVal.includes(name));
                     if (ownerName) {
                         counts[statusVal]++;
                         perOwner[ownerName]++;
@@ -2548,7 +2803,7 @@ Arahan gaya laporan: ${toneInstruction}`;
                     }
 
                     // Kira jika Tracking Remark mengandungi kod Outsource Agent
-                    if (AGENT_REMARK_CODES_LC.some(code => remarkVal.includes(code))) {
+                    if (agentRemarkCodesLC.some(code => remarkVal.includes(code))) {
                         agentTotal++;
                     }
 
@@ -2573,20 +2828,22 @@ Arahan gaya laporan: ${toneInstruction}`;
                 if (pplAttendanceText) {
                     inputAttendance.value = pplAttendanceText;
                 }
+                // Baris ringkasan "Jumlah Status ..." tidak dipaparkan; hanya pecahan
+                // Process Status di dalam kotak pecahan. Amaran lajur tetap ditunjuk.
                 excelCalcInfo.textContent = detectedRemarkColIndex !== -1
-                    ? `Jumlah Status (Remark: ${PROCESS_OWNER_LABELS.join(', ')}): ${totalMatched.toLocaleString('ms-MY')} item • Agent (kod): ${agentTotal.toLocaleString('ms-MY')} • PSM: ${psmTotal} (${psmMelplus} melplus) • Hadir PPL/Agent: ${pplAttendanceText} / ${agentAttendanceText} • MelPlus: ${melplusTotal.toLocaleString('ms-MY')} • HighRisk: ${highriskTotal.toLocaleString('ms-MY')} • PosLaju: ${poslajuTotal.toLocaleString('ms-MY')} • Bulky: ${bulkyTotal.toLocaleString('ms-MY')}${detectedItemWeightColIndex === -1 ? ' (lajur Item Weight tidak ditemui)' : ''}${detectedProductTypeColIndex === -1 ? ' (lajur Product Type tidak ditemui)' : ''}`
+                    ? ''
                     : `Amaran: Lajur Tracking Remark tidak ditemui (0 item)`;
 
                 zamreeBreakdownBox.classList.remove('hidden');
                 zamreeBreakdownBox.innerHTML = `
-                    <div class="font-bold text-blue-800 border-b border-blue-200 pb-0.5 mb-0.5">Pecahan Process Status (${PROCESS_OWNER_LABELS.join('/')})</div>
+                    <div class="font-bold text-blue-800 border-b border-blue-200 pb-0.5 mb-0.5">Pecahan Process Status (${pplOwnerLabels.join('/')})</div>
                     <div class="flex justify-between"><span>order_delivered_successfully:</span><span class="font-bold">${counts.order_delivered_successfully}</span></div>
                     <div class="flex justify-between"><span>order_undelivered:</span><span class="font-bold">${counts.order_undelivered}</span></div>
                     <div class="flex justify-between"><span>rto_success:</span><span class="font-bold">${counts.rto_success}</span></div>
                     <div class="flex justify-between"><span>out_for_delivery:</span><span class="font-bold">${counts.out_for_delivery}</span></div>
                     <div class="flex justify-between"><span>out_for_return:</span><span class="font-bold">${counts.out_for_return}</span></div>
                     <div class="mt-1 pt-1 border-t border-blue-200 space-y-0.5">
-                        ${PROCESS_OWNER_NAMES.map((name, idx) => `<div class="flex justify-between"><span>${PROCESS_OWNER_LABELS[idx]}:</span><span class="font-bold">${perOwner[name].toLocaleString('ms-MY')}</span></div>`).join('')}
+                        ${pplOwnerNames.map((name, idx) => `<div class="flex justify-between"><span>${pplOwnerLabels[idx]}:</span><span class="font-bold">${(perOwner[pplOwnerNorms[idx]] || 0).toLocaleString('ms-MY')}</span></div>`).join('')}
                     </div>
                     <div class="mt-1 pt-1 border-t border-blue-200 flex justify-between text-emerald-800"><span>Kehadiran PPL:</span><span class="font-bold">${pplAttendanceText || '-'}</span></div>
                     ${absentOwners.length ? `<div class="text-[9px] text-rose-700 leading-tight">PPL tidak hadir: ${absentOwners.join(', ')}</div>` : `<div class="text-[9px] text-emerald-700 leading-tight">Semua PPL hadir</div>`}
@@ -2957,51 +3214,84 @@ Arahan gaya laporan: ${toneInstruction}`;
             });
         }
 
-        // --- PANEL SENARAI NAMA PSM (kod akses) ---
+        // --- PANEL SENARAI NAMA (PSM & PPL) — kod akses ---
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, (ch) => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[ch]));
         }
 
-        function renderPsmNameList() {
-            const listEl = document.getElementById('psm-names-list');
-            const countEl = document.getElementById('psm-names-count');
-            if (countEl) countEl.textContent = `(${psmOwnerNames.length})`;
+        function renderNamesList(prefix, names) {
+            const listEl = document.getElementById(`${prefix}-names-list`);
+            const countEl = document.getElementById(`${prefix}-names-count`);
+            if (countEl) countEl.textContent = `(${names.length})`;
             if (!listEl) return;
 
-            if (!psmOwnerNames.length) {
+            if (!names.length) {
                 listEl.innerHTML = '<p class="text-[9px] text-slate-400 italic py-1">Tiada nama dalam senarai.</p>';
                 return;
             }
 
-            listEl.innerHTML = psmOwnerNames.map((name, idx) => `
-                <div class="flex items-center justify-between gap-1 bg-slate-50 border border-slate-200 rounded px-1.5 py-1">
+            listEl.innerHTML = names.map((name, idx) => `
+                <div class="flex items-center justify-between gap-1 bg-white border border-red-200 rounded px-1.5 py-1">
                     <span class="text-[9px] font-semibold text-slate-700 truncate" title="${escapeHtml(name)}">${idx + 1}. ${escapeHtml(name)}</span>
-                    <button type="button" data-remove-psm="${idx}" title="Padam nama"
+                    <button type="button" data-remove-name="${idx}" data-panel="${prefix}" title="Padam nama"
                         class="text-[9px] text-red-500 hover:text-red-700 font-bold px-1 shrink-0 cursor-pointer">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>`).join('');
         }
 
-        function showPsmError(el, message) {
+        function showNamesError(el, message) {
             if (!el) return;
             el.textContent = message;
             el.classList.remove('hidden');
         }
 
-        function hidePsmError(el) {
+        function hideNamesError(el) {
             if (el) el.classList.add('hidden');
         }
 
-        // --- POPUP SAHKAN TAMBAH / PADAM NAMA (perlu kod akses semula) ---
-        let psmConfirmState = null;
+        // Konfigurasi setiap panel nama/kod
+        const namePanelConfigs = {
+            psm: {
+                prefix: 'psm',
+                title: 'Nama PSM',
+                defaults: PSM_DEFAULT_NAMES,
+                getNames: () => psmOwnerNames,
+                getNorms: () => psmOwnerNamesNorm,
+                setList: setPsmNames,
+                normalize: normalizeRemarkText
+            },
+            ppl: {
+                prefix: 'ppl',
+                title: 'Nama PPL',
+                defaults: PROCESS_OWNER_DEFAULTS,
+                getNames: () => pplOwnerNames,
+                getNorms: () => pplOwnerNorms,
+                setList: setPplNames,
+                normalize: normalizePplName
+            },
+            agent: {
+                prefix: 'agent',
+                title: 'Kod Agent',
+                defaults: AGENT_CODE_DEFAULTS,
+                getNames: () => agentRemarkCodes,
+                getNorms: () => agentRemarkCodes.map(c => normalizeAgentCode(c)),
+                setList: setAgentCodes,
+                normalize: normalizeAgentCode
+            }
+        };
+        const unlockedNamePanels = new Set();
 
-        function openPsmConfirm(action, name) {
+        // --- POPUP SAHKAN TAMBAH / PADAM NAMA (perlu kod akses semula) ---
+        let nameConfirmState = null;
+
+        function openNameConfirm(prefix, action, name) {
             const modal = document.getElementById('psm-confirm');
-            if (!modal) return;
-            psmConfirmState = { action, name };
+            const cfg = namePanelConfigs[prefix];
+            if (!modal || !cfg) return;
+            nameConfirmState = { prefix, action, name };
 
             const titleEl = document.getElementById('psm-confirm-title');
             const textEl = document.getElementById('psm-confirm-text');
@@ -3009,7 +3299,9 @@ Arahan gaya laporan: ${toneInstruction}`;
             const codeEl = document.getElementById('psm-confirm-code');
             const errEl = document.getElementById('psm-confirm-error');
 
-            if (titleEl) titleEl.textContent = (action === 'add') ? 'Sahkan Tambah Nama' : 'Sahkan Padam Nama';
+            if (titleEl) {
+                titleEl.textContent = ((action === 'add') ? 'Sahkan Tambah ' : 'Sahkan Padam ') + cfg.title;
+            }
             if (textEl) textEl.textContent = name;
             if (iconEl) {
                 iconEl.className = (action === 'add')
@@ -3023,53 +3315,57 @@ Arahan gaya laporan: ${toneInstruction}`;
             setTimeout(() => { if (codeEl) codeEl.focus(); }, 80);
         }
 
-        function closePsmConfirm() {
+        function closeNameConfirm() {
             const modal = document.getElementById('psm-confirm');
             if (modal) modal.classList.add('hidden');
-            psmConfirmState = null;
+            nameConfirmState = null;
         }
 
-        (function wirePsmPanel() {
-            const toggle = document.getElementById('psm-panel-toggle');
-            const body = document.getElementById('psm-panel-body');
-            const chevron = document.getElementById('psm-panel-chevron');
-            const lockBox = document.getElementById('psm-lock-box');
-            const editor = document.getElementById('psm-editor');
-            const codeForm = document.getElementById('psm-code-form');
-            const codeInput = document.getElementById('psm-code-input');
-            const codeError = document.getElementById('psm-code-error');
-            const addForm = document.getElementById('psm-add-form');
-            const newNameInput = document.getElementById('psm-new-name');
-            const addError = document.getElementById('psm-add-error');
-            const namesList = document.getElementById('psm-names-list');
-            const restoreBtn = document.getElementById('psm-restore-default');
-            const lockBtn = document.getElementById('psm-lock');
-            const resetBtn = document.getElementById('psm-reset-request');
+        function wireNamesPanel(prefix) {
+            const cfg = namePanelConfigs[prefix];
+            if (!cfg) return;
+            const el = (suffix) => document.getElementById(`${prefix}-${suffix}`);
+
+            const toggle = el('panel-toggle');
+            const body = el('panel-body');
+            const chevron = el('panel-chevron');
+            const lockBox = el('lock-box');
+            const editor = el('editor');
+            const codeForm = el('code-form');
+            const codeInput = el('code-input');
+            const codeError = el('code-error');
+            const addForm = el('add-form');
+            const newNameInput = el('new-name');
+            const addError = el('add-error');
+            const namesList = el('names-list');
+            const restoreBtn = el('restore-default');
+            const lockBtn = el('lock');
+            const resetBtn = el('reset-request');
 
             if (!toggle || !body) return;
 
-            renderPsmNameList();
+            renderNamesList(prefix, cfg.getNames());
 
             toggle.addEventListener('click', () => {
                 const isHidden = body.classList.toggle('hidden');
                 if (chevron) chevron.style.transform = isHidden ? '' : 'rotate(180deg)';
-                if (!isHidden) renderPsmNameList();
+                if (!isHidden) renderNamesList(prefix, cfg.getNames());
             });
 
             if (codeForm) {
                 codeForm.addEventListener('submit', (e) => {
                     e.preventDefault();
                     const entered = (codeInput ? codeInput.value : '').trim().toUpperCase();
-                    if (entered && entered === PSM_ACCESS_CODE) {
-                        psmPanelUnlocked = true;
+                    if (entered && entered === accessCode.toUpperCase()) {
+                        unlockedNamePanels.add(prefix);
                         if (codeInput) codeInput.value = '';
-                        hidePsmError(codeError);
+                        hideNamesError(codeError);
                         if (lockBox) lockBox.classList.add('hidden');
                         if (editor) editor.classList.remove('hidden');
-                        renderPsmNameList();
-                        showToast('Panel nama PSM dibuka.', 'success');
+                        renderNamesList(prefix, cfg.getNames());
+                        showToast(`Panel ${cfg.title} dibuka.`, 'success');
                     } else {
-                        showPsmError(codeError, 'Kod akses salah. Cuba lagi.');
+                        showNamesError(codeError, 'Kod akses salah. Cuba lagi.');
                         if (codeInput) codeInput.select();
                     }
                 });
@@ -3077,11 +3373,11 @@ Arahan gaya laporan: ${toneInstruction}`;
 
             if (lockBtn) {
                 lockBtn.addEventListener('click', () => {
-                    psmPanelUnlocked = false;
+                    unlockedNamePanels.delete(prefix);
                     if (editor) editor.classList.add('hidden');
                     if (lockBox) lockBox.classList.remove('hidden');
-                    hidePsmError(addError);
-                    showToast('Panel nama PSM dikunci semula.', 'info');
+                    hideNamesError(addError);
+                    showToast(`Panel ${cfg.title} dikunci semula.`, 'info');
                 });
             }
 
@@ -3090,56 +3386,46 @@ Arahan gaya laporan: ${toneInstruction}`;
                     e.preventDefault();
                     const name = (newNameInput ? newNameInput.value : '').trim().replace(/\s+/g, ' ');
                     if (name.length < 3) {
-                        showPsmError(addError, 'Nama terlalu pendek (minimum 3 aksara).');
+                        showNamesError(addError, 'Terlalu pendek (minimum 3 aksara).');
                         return;
                     }
-                    const normalized = normalizeRemarkText(name);
-                    if (psmOwnerNamesNorm.indexOf(normalized) !== -1) {
-                        showPsmError(addError, 'Nama ini sudah ada dalam senarai.');
+                    if (cfg.getNorms().indexOf(cfg.normalize(name)) !== -1) {
+                        showNamesError(addError, 'Nilai ini sudah ada dalam senarai.');
                         return;
                     }
-                    hidePsmError(addError);
-                    openPsmConfirm('add', name);
+                    hideNamesError(addError);
+                    openNameConfirm(prefix, 'add', name);
                     if (newNameInput) newNameInput.value = '';
                 });
             }
 
             if (namesList) {
                 namesList.addEventListener('click', (e) => {
-                    const btn = e.target.closest('button[data-remove-psm]');
+                    const btn = e.target.closest('button[data-remove-name]');
                     if (!btn) return;
-                    const idx = parseInt(btn.getAttribute('data-remove-psm'), 10);
-                    if (isNaN(idx) || !psmOwnerNames[idx]) return;
-                    openPsmConfirm('remove', psmOwnerNames[idx]);
+                    if (btn.getAttribute('data-panel') !== prefix) return;
+                    const idx = parseInt(btn.getAttribute('data-remove-name'), 10);
+                    if (isNaN(idx)) return;
+                    const names = cfg.getNames();
+                    if (!names[idx]) return;
+                    openNameConfirm(prefix, 'remove', names[idx]);
                 });
             }
 
             if (restoreBtn) {
                 restoreBtn.addEventListener('click', () => {
-                    setPsmNames(PSM_DEFAULT_NAMES.slice());
-                    showToast('Senarai nama asal dipulihkan.', 'success');
+                    cfg.setList(cfg.defaults.slice());
+                    showToast(`Senarai ${cfg.title} asal dipulihkan.`, 'success');
                 });
             }
 
             if (resetBtn) {
-                resetBtn.addEventListener('click', () => {
-                    const subject = encodeURIComponent('Permintaan reset kod akses — Senarai Nama PSM');
-                    const body = encodeURIComponent(
-                        'Assalamualaikum,\n\n'
-                        + 'Saya ingin meminta reset kod akses untuk panel "Senarai Nama PSM" dalam aplikasi Laporan Pos Malaysia.\n\n'
-                        + 'Tarikh: ' + new Date().toLocaleString('ms-MY') + '\n'
-                        + 'Aplikasi: ' + location.href + '\n\n'
-                        + 'Sebab permintaan: (nyatakan di sini)\n\n'
-                        + 'Terima kasih.'
-                    );
-                    window.location.href = `mailto:${PSM_RESET_EMAIL}?subject=${subject}&body=${body}`;
-                    showToast('E-mel permintaan reset disediakan — sila hantar.', 'info');
-                });
+                resetBtn.addEventListener('click', () => openResetModal(cfg.title));
             }
-        })();
+        }
 
         // --- KAWALAN POPUP SAHKAN TAMBAH/PADAM ---
-        (function wirePsmConfirm() {
+        (function wireNameConfirm() {
             const modal = document.getElementById('psm-confirm');
             const form = document.getElementById('psm-confirm-form');
             const codeEl = document.getElementById('psm-confirm-code');
@@ -3149,10 +3435,10 @@ Arahan gaya laporan: ${toneInstruction}`;
 
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                if (!psmConfirmState) return;
+                if (!nameConfirmState) return;
 
                 const entered = (codeEl ? codeEl.value : '').trim().toUpperCase();
-                if (entered !== PSM_ACCESS_CODE) {
+                if (entered !== accessCode.toUpperCase()) {
                     if (errEl) {
                         errEl.textContent = 'Kod akses salah.';
                         errEl.classList.remove('hidden');
@@ -3161,37 +3447,193 @@ Arahan gaya laporan: ${toneInstruction}`;
                     return;
                 }
 
-                const action = psmConfirmState.action;
-                const name = psmConfirmState.name;
+                const cfg = namePanelConfigs[nameConfirmState.prefix];
+                const action = nameConfirmState.action;
+                const name = nameConfirmState.name;
+                if (!cfg) { closeNameConfirm(); return; }
 
                 if (action === 'add') {
-                    setPsmNames(psmOwnerNames.concat(name));
-                    showToast(`Nama "${name}" ditambah.`, 'success');
+                    cfg.setList(cfg.getNames().concat(name));
+                    showToast(`"${name}" ditambah (${cfg.title}).`, 'success');
                 } else {
-                    const norm = normalizeRemarkText(name);
-                    const idx = psmOwnerNamesNorm.indexOf(norm);
+                    const idx = cfg.getNorms().indexOf(cfg.normalize(name));
                     if (idx === -1) {
-                        showToast('Nama tidak ditemui — senarai mungkin telah berubah.', 'error');
+                        showToast('Nilai tidak ditemui — senarai mungkin telah berubah.', 'error');
                     } else {
-                        setPsmNames(psmOwnerNames.filter((_, i) => i !== idx));
-                        showToast(`Nama "${name}" dipadam.`, 'info');
+                        cfg.setList(cfg.getNames().filter((_, i) => i !== idx));
+                        showToast(`"${name}" dipadam (${cfg.title}).`, 'info');
                     }
                 }
-                closePsmConfirm();
+                closeNameConfirm();
             });
 
             if (cancelBtn) {
-                cancelBtn.addEventListener('click', closePsmConfirm);
+                cancelBtn.addEventListener('click', closeNameConfirm);
             }
 
             modal.addEventListener('click', (e) => {
-                if (e.target === modal) closePsmConfirm();
+                if (e.target === modal) closeNameConfirm();
             });
 
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closePsmConfirm();
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeNameConfirm();
             });
         })();
+
+        // --- POPUP PERMINTAAN RESET KOD AKSES ---
+        function buildResetRequest(panelTitle) {
+            const subject = `Permintaan reset kod akses — Panel ${panelTitle}`;
+            const body = 'Assalamualaikum,\n\n'
+                + `Saya ingin meminta reset kod akses untuk panel "${panelTitle}" dalam aplikasi Laporan Pos Malaysia.\n\n`
+                + 'Tarikh: ' + new Date().toLocaleString('ms-MY') + '\n'
+                + 'Aplikasi: ' + location.href + '\n\n'
+                + 'Sebab permintaan: (nyatakan di sini)\n\n'
+                + 'Terima kasih.';
+            return { subject, body };
+        }
+
+        function openResetModal(panelTitle) {
+            const modal = document.getElementById('reset-modal');
+            if (!modal) return;
+
+            const { subject, body } = buildResetRequest(panelTitle);
+            const to = PSM_RESET_EMAIL;
+            const panelEl = document.getElementById('reset-modal-panel');
+            const gmail = document.getElementById('reset-gmail');
+            const mailtoBtn = document.getElementById('reset-mailto');
+
+            if (panelEl) panelEl.textContent = panelTitle;
+            if (gmail) {
+                gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
+                    + `&to=${encodeURIComponent(to)}`
+                    + `&su=${encodeURIComponent(subject)}`
+                    + `&body=${encodeURIComponent(body)}`;
+            }
+            if (mailtoBtn) {
+                mailtoBtn.onclick = () => {
+                    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                };
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        (function wireResetModal() {
+            const modal = document.getElementById('reset-modal');
+            if (!modal) return;
+            const closeBtn = document.getElementById('reset-close');
+            const copyBtn = document.getElementById('reset-copy');
+
+            if (closeBtn) closeBtn.addEventListener('click', closeResetModal);
+
+            if (copyBtn) {
+                copyBtn.addEventListener('click', async () => {
+                    try {
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(PSM_RESET_EMAIL);
+                            showToast('Alamat e-mel disalin.', 'success');
+                            return;
+                        }
+                        throw new Error('tiada clipboard');
+                    } catch (err) {
+                        const ta = document.createElement('textarea');
+                        ta.value = PSM_RESET_EMAIL;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try {
+                            document.execCommand('copy');
+                            showToast('Alamat e-mel disalin.', 'success');
+                        } catch (e2) {
+                            showToast('Gagal menyalin — sila taip alamat e-mel secara manual.', 'error');
+                        }
+                        ta.remove();
+                    }
+                });
+            }
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeResetModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeResetModal();
+            });
+        })();
+
+        // --- POPUP ADMIN: TUKAR KOD AKSES ---
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (!modal) return;
+            const current = document.getElementById('admin-current-code');
+            const newCode = document.getElementById('admin-new-code');
+            const confirmCode = document.getElementById('admin-confirm-code');
+            const err = document.getElementById('admin-code-error');
+
+            if (current) current.textContent = accessCode;
+            if (newCode) newCode.value = '';
+            if (confirmCode) confirmCode.value = '';
+            if (err) err.classList.add('hidden');
+
+            modal.classList.remove('hidden');
+            setTimeout(() => { if (newCode) newCode.focus(); }, 80);
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        if (btnAdmin) {
+            btnAdmin.addEventListener('click', openAdminModal);
+        }
+
+        (function wireAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            const form = document.getElementById('admin-code-form');
+            const cancelBtn = document.getElementById('admin-cancel');
+            if (!modal || !form) return;
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newCodeEl = document.getElementById('admin-new-code');
+                const confirmEl = document.getElementById('admin-confirm-code');
+                const err = document.getElementById('admin-code-error');
+                const newCode = (newCodeEl ? newCodeEl.value : '').trim();
+                const confirmCode = (confirmEl ? confirmEl.value : '').trim();
+
+                const fail = (message) => {
+                    if (err) {
+                        err.textContent = message;
+                        err.classList.remove('hidden');
+                    }
+                };
+
+                if (newCode.length < 4) return fail('Kod mesti sekurang-kurangnya 4 aksara.');
+                if (newCode !== confirmCode) return fail('Kod baharu dan pengesahan tidak sama.');
+                if (err) err.classList.add('hidden');
+
+                setAccessCode(newCode);
+                closeAdminModal();
+                showToast('Kod akses baharu disimpan. Panel dikunci semula.', 'success');
+            });
+
+            if (cancelBtn) cancelBtn.addEventListener('click', closeAdminModal);
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeAdminModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeAdminModal();
+            });
+        })();
+
+        wireNamesPanel('psm');
+        wireNamesPanel('ppl');
+        wireNamesPanel('agent');
 
         // --- MULA APLIKASI ---
         initDate();
