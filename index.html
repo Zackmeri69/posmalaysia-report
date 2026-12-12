@@ -974,20 +974,51 @@
             try { localStorage.setItem(AGENT_CODE_NAMES_KEY, JSON.stringify(agentCodeNames)); } catch (err) { /* abaikan */ }
         }
 
-        // Ambil bahagian teks yang menjadi nama selepas (atau sebelum) kod dalam remark
+        // Ambil nama pemilik bagi kod dalam remark.
+        // 1) Kod dalam kurungan "( KOD )"  → nama = teks selepas ':' terakhir, berakhir sebelum '('
+        // 2) Tiada kurungan (format lama) → nama = teks selepas kod, jika tiada teks sebelum kod
         function extractNameForCode(remark, code) {
-            const escaped = String(code).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const match = new RegExp(escaped, 'i').exec(remark);
+            const text = String(remark || '');
+            const codeText = String(code || '').trim();
+            if (!text || !codeText) return '';
+
+            const escaped = codeText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = new RegExp(escaped, 'i').exec(text);
             if (!match) return '';
+
             const tidy = (s) => String(s)
                 .replace(/^[\s\-–—:|,;/.]+/, '')
-                .replace(/[\s\-–—:|,;/.]+$/, '')
+                .replace(/[\s\-–—:|,;/(]+$/, '')
                 .replace(/\s+/g, ' ')
                 .trim();
 
-            const after = tidy(remark.slice(match.index + match[0].length));
+            const codeStart = match.index;
+            const codeEnd = match.index + match[0].length;
+
+            // Adakah kod berada dalam kurungan, contoh "( PC260512653 )"?
+            const openIdx = text.lastIndexOf('(', codeStart);
+            const closeIdx = text.indexOf(')', codeEnd);
+            const inParens = openIdx !== -1
+                && closeIdx !== -1
+                && text.slice(openIdx + 1, closeIdx).replace(/\s+/g, '').toLowerCase()
+                    === codeText.replace(/\s+/g, '').toLowerCase();
+
+            if (inParens) {
+                const beforeParen = text.slice(0, openIdx);
+                const lastColon = beforeParen.lastIndexOf(':');
+                if (lastColon !== -1) {
+                    const name = tidy(beforeParen.slice(lastColon + 1));
+                    if (name.length >= 3) return name;
+                }
+                // Tiada ':' — buang penanda "Updated By" jika ada
+                const stripped = tidy(beforeParen.replace(/updated\s*by\s*:?/ig, ''));
+                if (stripped.length >= 3) return stripped;
+            }
+
+            // Format lama: teks selepas kod
+            const after = tidy(text.slice(codeEnd));
             if (after.length >= 3) return after;
-            const before = tidy(remark.slice(0, match.index));
+            const before = tidy(text.slice(0, codeStart));
             return before.length >= 3 ? before : '';
         }
 
@@ -3047,11 +3078,13 @@ Arahan gaya laporan: ${toneInstruction}`;
                         if (!row) continue;
                         const rawRemark = String(row[detectedRemarkColIndex] ?? '');
                         if (!rawRemark) continue;
+                        const remarkLC = rawRemark.toLowerCase();
                         agentRemarkCodes.forEach((code) => {
-                            if (agentCodeNames[code]) return;
-                            if (rawRemark.toLowerCase().indexOf(code.toLowerCase()) === -1) return;
+                            if (remarkLC.indexOf(code.toLowerCase()) === -1) return;
                             const found = extractNameForCode(rawRemark, code);
+                            // Sentiasa kemas kini supaya nama lama/tidak tepat diganti
                             if (found) agentCodeNames[code] = found;
+                            else if (agentCodeNames[code]) delete agentCodeNames[code];
                         });
                     }
                     saveAgentCodeNames();
