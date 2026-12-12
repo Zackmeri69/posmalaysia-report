@@ -120,36 +120,32 @@
         </div>
     </div>
 
-    <!-- Popup Permintaan Reset Kod Akses -->
+    <!-- Popup Permintaan Reset Kod Akses (melalui WhatsApp) -->
     <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5">
             <div class="flex items-start gap-2.5 mb-3">
-                <i class="fa-solid fa-envelope-open-text text-red-600 text-lg mt-0.5"></i>
+                <i class="fa-brands fa-whatsapp text-emerald-600 text-xl mt-0.5"></i>
                 <div class="min-w-0">
                     <h3 class="text-sm font-extrabold text-slate-800">Permintaan Reset Kod Akses</h3>
-                    <p class="text-[10px] text-slate-500">Hantar permintaan kepada pentadbir</p>
+                    <p class="text-[10px] text-slate-500">Hantar permintaan kepada Admin</p>
                 </div>
             </div>
 
             <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">E-mel pentadbir</p>
-                <p class="text-xs font-bold text-slate-800">zackmeri69@gmail.com</p>
+                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">WhatsApp Admin</p>
+                <p class="text-xs font-bold text-slate-800">+60 14-522 1245</p>
                 <p class="text-[10px] text-slate-600 leading-snug mt-1">
-                    Subjek: Permintaan reset kod akses — Panel <span id="reset-modal-panel">PSM</span>
+                    Mesej: Permintaan reset kod akses — Panel <span id="reset-modal-panel">PSM</span>
                 </p>
             </div>
 
             <div class="space-y-2">
-                <a id="reset-gmail" href="#" target="_blank" rel="noopener noreferrer"
-                    class="w-full flex items-center justify-center gap-2 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg transition-colors">
-                    <i class="fa-solid fa-paper-plane"></i> Buka Gmail (web)
+                <a id="reset-wa" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full flex items-center justify-center gap-2 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Hantar melalui WhatsApp
                 </a>
-                <button type="button" id="reset-mailto"
-                    class="w-full flex items-center justify-center gap-2 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
-                    <i class="fa-solid fa-envelope"></i> Guna aplikasi e-mel
-                </button>
                 <button type="button" id="reset-copy"
-                    class="w-full py-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-700 underline">Salin alamat e-mel</button>
+                    class="w-full py-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-700 underline">Salin nombor WhatsApp</button>
                 <button type="button" id="reset-close"
                     class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition-colors">Tutup</button>
             </div>
@@ -347,7 +343,7 @@
                                         </form>
                                         <p id="ppl-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
                                         <button type="button" id="ppl-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
-                                            Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
+                                            Lupa kod? Hantar permintaan reset kepada Admin
                                         </button>
                                     </div>
 
@@ -443,7 +439,7 @@
                                                     </form>
                                                     <p id="agent-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
                                                     <button type="button" id="agent-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
-                                                        Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
+                                                        Lupa kod? Hantar permintaan reset kepada Admin
                                                     </button>
                                                 </div>
 
@@ -497,7 +493,7 @@
                                                     </form>
                                                     <p id="psm-code-error" class="hidden text-[9px] text-red-600 font-semibold leading-tight"></p>
                                                     <button type="button" id="psm-reset-request" class="text-[9px] text-slate-500 hover:text-red-600 underline text-left leading-tight">
-                                                        Lupa kod? Hantar permintaan reset ke zackmeri69@gmail.com
+                                                        Lupa kod? Hantar permintaan reset kepada Admin
                                                     </button>
                                                 </div>
 
@@ -1089,8 +1085,8 @@
 
         // --- SENARAI NAMA PSM (boleh diedit, disimpan dalam pelayar) ---
         const PSM_NAMES_STORAGE_KEY = 'pos_psm_names_v1';
-        const PSM_RESET_EMAIL = 'zackmeri69@gmail.com';
         const ADMIN_EMAIL = 'zackmeri69@gmail.com';
+        const ADMIN_WHATSAPP = '60145221245';
         const ACCESS_CODE_DEFAULT = 'DCS2026';
         const ACCESS_CODE_STORAGE_KEY = 'pos_access_code_v1';
 
@@ -3874,39 +3870,28 @@ Arahan gaya laporan: ${toneInstruction}`;
             });
         })();
 
-        // --- POPUP PERMINTAAN RESET KOD AKSES ---
+        // --- POPUP PERMINTAAN RESET KOD AKSES (WhatsApp Admin) ---
         function buildResetRequest(panelTitle) {
-            const subject = `Permintaan reset kod akses — Panel ${panelTitle}`;
-            const body = 'Assalamualaikum,\n\n'
+            const message = 'Assalamualaikum Admin,\n\n'
                 + `Saya ingin meminta reset kod akses untuk panel "${panelTitle}" dalam aplikasi Laporan Pos Malaysia.\n\n`
                 + 'Tarikh: ' + new Date().toLocaleString('ms-MY') + '\n'
                 + 'Aplikasi: ' + location.href + '\n\n'
                 + 'Sebab permintaan: (nyatakan di sini)\n\n'
                 + 'Terima kasih.';
-            return { subject, body };
+            return { message };
         }
 
         function openResetModal(panelTitle) {
             const modal = document.getElementById('reset-modal');
             if (!modal) return;
 
-            const { subject, body } = buildResetRequest(panelTitle);
-            const to = PSM_RESET_EMAIL;
+            const { message } = buildResetRequest(panelTitle);
             const panelEl = document.getElementById('reset-modal-panel');
-            const gmail = document.getElementById('reset-gmail');
-            const mailtoBtn = document.getElementById('reset-mailto');
+            const waLink = document.getElementById('reset-wa');
 
             if (panelEl) panelEl.textContent = panelTitle;
-            if (gmail) {
-                gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
-                    + `&to=${encodeURIComponent(to)}`
-                    + `&su=${encodeURIComponent(subject)}`
-                    + `&body=${encodeURIComponent(body)}`;
-            }
-            if (mailtoBtn) {
-                mailtoBtn.onclick = () => {
-                    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                };
+            if (waLink) {
+                waLink.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
             }
 
             modal.classList.remove('hidden');
@@ -3927,23 +3912,24 @@ Arahan gaya laporan: ${toneInstruction}`;
 
             if (copyBtn) {
                 copyBtn.addEventListener('click', async () => {
+                    const displayNumber = '+60 14-522 1245';
                     try {
                         if (navigator.clipboard && navigator.clipboard.writeText) {
-                            await navigator.clipboard.writeText(PSM_RESET_EMAIL);
-                            showToast('Alamat e-mel disalin.', 'success');
+                            await navigator.clipboard.writeText(displayNumber);
+                            showToast('Nombor WhatsApp disalin.', 'success');
                             return;
                         }
                         throw new Error('tiada clipboard');
                     } catch (err) {
                         const ta = document.createElement('textarea');
-                        ta.value = PSM_RESET_EMAIL;
+                        ta.value = displayNumber;
                         document.body.appendChild(ta);
                         ta.select();
                         try {
                             document.execCommand('copy');
-                            showToast('Alamat e-mel disalin.', 'success');
+                            showToast('Nombor WhatsApp disalin.', 'success');
                         } catch (e2) {
-                            showToast('Gagal menyalin — sila taip alamat e-mel secara manual.', 'error');
+                            showToast('Gagal menyalin — sila taip nombor secara manual.', 'error');
                         }
                         ta.remove();
                     }
