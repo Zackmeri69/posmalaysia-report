@@ -531,10 +531,6 @@
                                             </label>
                                             <input type="number" id="input-missort" min="0" placeholder="0" inputmode="numeric" readonly
                                                 class="w-full bg-rose-50/60 border border-rose-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-default">
-                                            <p class="text-[9px] text-rose-600 mt-1 leading-tight font-medium">
-                                                Auto: Tracking Remark bermula 4352 + Process Status
-                                                container_loaded / added_to_container
-                                            </p>
                                         </div>
 
                                         <div class="pt-2 mt-1 border-t border-purple-200/80 grid grid-cols-1 gap-1.5">
@@ -1044,6 +1040,9 @@
         // baris tersebut mengandungi teks "laju" dan Item Weight kurang daripada 10.0.
         const POSLAJU_STATUSES = ['container_unloaded', 'force_inbounded'];
         const POSLAJU_MAX_WEIGHT = 10.0;
+
+        // Status untuk MISSORT — HANYA dua status ini (padanan tepat).
+        const MISSORT_STATUSES = ['container_loaded', 'added_to_container'];
 
         // Status untuk Backlog Bulky — dikira bila Item Weight >= 10.0.
         const BULKY_STATUSES = ['container_unloaded', 'force_inbounded'];
@@ -3056,10 +3055,10 @@ Arahan gaya laporan: ${toneInstruction}`;
                         : NaN;
                     const isHeavyItem = !isNaN(itemWeight) && itemWeight >= POSLAJU_MAX_WEIGHT;
 
-                    // MISSORT: Tracking Remark bermula dengan "4352" (tepat, bukan 43520)
-                    // DAN Process Status mengandungi "container_loaded" atau "added_to_container".
-                    if (remarkVal.trim().startsWith('4352') && !/^4352\d/.test(remarkVal.trim())
-                        && (statusVal.includes('container_loaded') || statusVal.includes('added_to_container'))) {
+                    // MISSORT: Tracking Remark MENGANDUNGI "4352"
+                    // DAN Process Status HANYA salah satu daripada dua status ini:
+                    // "container_loaded" atau "added_to_container" (padanan tepat).
+                    if (remarkVal.includes('4352') && MISSORT_STATUSES.includes(statusVal)) {
                         missortTotal++;
                     }
 
