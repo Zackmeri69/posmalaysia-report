@@ -2602,6 +2602,38 @@
             return Math.max(0, parts.reduce((acc, val) => acc + (val || 0), 0));
         }
 
+        // --- KAWALAN LIHAT/SEMBUNYI PECAHAN PROCESS STATUS ---
+        let breakdownExpanded = false;
+
+        function applyBreakdownState() {
+            const content = document.getElementById('zamree-breakdown-content');
+            const btn = document.getElementById('zamree-breakdown-toggle');
+            if (!content) return;
+
+            // Ukur tinggi penuh kandungan
+            const previous = content.style.maxHeight;
+            content.style.maxHeight = 'none';
+            const full = content.scrollHeight;
+            content.style.maxHeight = previous;
+
+            // Tertutup: hanya ~20% tinggi kelihatan (minimum 56px untuk tajuk + 2 baris)
+            const collapsed = Math.max(56, Math.round(full * 0.2));
+            content.style.maxHeight = (breakdownExpanded ? full : collapsed) + 'px';
+            content.style.overflowY = 'hidden';
+            if (btn) btn.textContent = breakdownExpanded ? 'hide' : 'view';
+        }
+
+        zamreeBreakdownBox.addEventListener('click', (e) => {
+            const btn = e.target.closest('#zamree-breakdown-toggle');
+            if (!btn) return;
+            breakdownExpanded = !breakdownExpanded;
+            applyBreakdownState();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!zamreeBreakdownBox.classList.contains('hidden')) applyBreakdownState();
+        });
+
         function calculateAndPreview() {
             updateWeekendBadge();
             const outscan = Math.max(0, parseInt(inputOutscan.value) || 0);
@@ -3051,6 +3083,7 @@ Arahan gaya laporan: ${toneInstruction}`;
             selectExcelCalcMode.classList.remove('hidden');
             zamreeBreakdownBox.classList.add('hidden');
             zamreeBreakdownBox.innerHTML = '';
+            breakdownExpanded = false;
             excelColumnControls.classList.add('hidden');
             excelCalcInfo.textContent = '';
             calculateAndPreview();
@@ -3273,8 +3306,14 @@ Arahan gaya laporan: ${toneInstruction}`;
                     : `Amaran: Lajur Tracking Remark tidak ditemui (0 item)`;
 
                 zamreeBreakdownBox.classList.remove('hidden');
+                breakdownExpanded = false;
                 zamreeBreakdownBox.innerHTML = `
-                    <div class="font-bold text-blue-800 border-b border-blue-200 pb-0.5 mb-0.5">Pecahan Process Status (${pplOwnerLabels.join('/')})</div>
+                    <div class="flex items-center justify-between gap-2 border-b border-blue-200 pb-1 mb-1">
+                        <span class="font-bold text-blue-800 truncate">Pecahan Process Status (${pplOwnerLabels.join('/')})</span>
+                        <button type="button" id="zamree-breakdown-toggle"
+                            class="shrink-0 text-[9px] font-bold uppercase tracking-wider bg-white border border-blue-300 text-blue-700 hover:bg-blue-100 rounded px-1.5 py-0.5 transition-colors cursor-pointer">view</button>
+                    </div>
+                    <div id="zamree-breakdown-content" class="space-y-0.5 overflow-hidden" style="transition: max-height 0.2s ease;">
                     <div class="flex justify-between"><span>order_delivered_successfully:</span><span class="font-bold">${counts.order_delivered_successfully}</span></div>
                     <div class="flex justify-between"><span>order_undelivered:</span><span class="font-bold">${counts.order_undelivered}</span></div>
                     <div class="flex justify-between"><span>rto_success:</span><span class="font-bold">${counts.rto_success}</span></div>
@@ -3295,7 +3334,9 @@ Arahan gaya laporan: ${toneInstruction}`;
                     <div class="flex justify-between text-teal-800"><span>Outsource/Insource PSM:</span><span class="font-bold">${weekend ? `${psmTotal} (dimasukkan ke OUTSCAN PPL)` : `${psmTotal} (${psmMelplus} melplus)`}</span></div>
                     <div class="mt-1 pt-1 border-t border-blue-200 flex justify-between text-rose-800"><span>Missort (4352 + container):</span><span class="font-bold">${missortTotal.toLocaleString('ms-MY')}</span></div>
                     ${weekend ? `<div class="flex justify-between text-rose-800"><span>Holiday Close (4352 + laju):</span><span class="font-bold">${holidayCloseTotal.toLocaleString('ms-MY')}</span></div>` : ''}
+                    </div>
                 `;
+                applyBreakdownState();
 
                 calculateAndPreview();
                 triggerAutoSave();
