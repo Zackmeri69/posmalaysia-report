@@ -2517,10 +2517,13 @@
             if (!value) return false;
             const parts = String(value).split('-');
             if (parts.length !== 3) return false;
-            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            if (isNaN(d.getTime())) return false;
-            const day = d.getDay();
-            return day === 0 || day === 6; // Ahad / Sabtu
+            const y = Number(parts[0]);
+            const m = Number(parts[1]);
+            const d = Number(parts[2]);
+            if (!y || !m || !d) return false;
+            // Guna UTC supaya tiada kesan zon waktu / DST
+            const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+            return day === 0 || day === 6; // Ahad (0) / Sabtu (6)
         }
 
         function isWeekendMode() {
@@ -2536,28 +2539,47 @@
             const toggle = document.getElementById('weekend-toggle');
             const active = (typeof forceState === 'boolean') ? forceState : isWeekendMode();
             if (!toggle) return;
-            toggle.textContent = active ? 'Mod Sabtu/Ahad: ON' : 'Mod Sabtu/Ahad: OFF';
+
+            const autoWeekend = isWeekendDate(inputDate.value);
+            let label;
+            if (weekendOverride === null) {
+                label = active ? 'Auto: ON (Sabtu/Ahad)' : 'Auto: OFF';
+            } else {
+                label = active ? 'Manual: ON' : 'Manual: OFF';
+            }
+            toggle.textContent = label;
+            toggle.title = weekendOverride === null
+                ? 'Mod ikut TARIKH. Klik untuk menukar secara manual.'
+                : 'Mod manual. Klik untuk kembali automatik ikut tarikh.';
+
             toggle.classList.toggle('bg-amber-100', active);
             toggle.classList.toggle('text-amber-800', active);
             toggle.classList.toggle('border-amber-300', active);
             toggle.classList.toggle('bg-white', !active);
             toggle.classList.toggle('text-slate-500', !active);
             toggle.classList.toggle('border-slate-300', !active);
+            toggle.classList.toggle('border-dashed', weekendOverride !== null);
         }
 
-        // Klik togol: paksa mod hidup/mati, kemudian kira semula
+        // Klik togol: auto → manual (lawan nilai auto) → auto semula
         (function wireWeekendToggle() {
             const toggle = document.getElementById('weekend-toggle');
             if (!toggle) return;
             toggle.addEventListener('click', () => {
-                weekendOverride = !isWeekendMode();
+                if (weekendOverride === null) {
+                    weekendOverride = !isWeekendDate(inputDate.value);
+                } else {
+                    weekendOverride = null;
+                }
                 updateWeekendBadge();
                 recalcExcelIfLoaded();
                 calculateAndPreview();
                 showToast(
-                    weekendOverride
-                        ? 'Mod Sabtu/Ahad dihidupkan secara manual.'
-                        : 'Mod Sabtu/Ahad dimatikan secara manual.',
+                    weekendOverride === null
+                        ? 'Mod Sabtu/Ahad kembali automatik (ikut tarikh).'
+                        : (weekendOverride
+                            ? 'Mod Sabtu/Ahad dipaksa HIDUP.'
+                            : 'Mod Sabtu/Ahad dipaksa MATI.'),
                     'info'
                 );
             });
