@@ -854,6 +854,9 @@
         let autoSaveTimeout = null;
         let isProgrammaticUpdate = false;
 
+        // Nama Cawangan / Hub lalai (masih boleh dipilih dari dropdown atau ditaip manual)
+        const DEFAULT_HUB = 'DC SEMENYIH';
+
         // --- ELEMEN DOM ---
         const inputHub = document.getElementById('input-hub');
         const hubDropdownWrapper = document.getElementById('hub-dropdown-wrapper');
@@ -1338,7 +1341,7 @@
 
                 // Jika tarikh semasa sudah ada rekod dan pengguna belum menaip, muatkan secara automatik
                 const selectedDate = inputDate.value;
-                if (selectedDate && savedRecordsMap[selectedDate] && !inputOutscan.value && !inputBacklog.value && !inputHub.value) {
+                if (selectedDate && savedRecordsMap[selectedDate] && !inputOutscan.value && !inputBacklog.value) {
                     loadRecordToForm(savedRecordsMap[selectedDate], false);
                 }
             }, (error) => {
@@ -1712,7 +1715,7 @@
         function loadRecordToForm(rec, notify = true) {
             isProgrammaticUpdate = true;
             inputDate.value = rec.date || '';
-            inputHub.value = rec.hub || '';
+            inputHub.value = rec.hub || DEFAULT_HUB;
             inputSipNormal.value = rec.sipNormal !== undefined ? rec.sipNormal : '';
             inputOutscan.value = rec.outscan !== undefined ? rec.outscan : '';
             inputBacklog.value = rec.backlog !== undefined ? rec.backlog : '';
@@ -3061,7 +3064,7 @@ Arahan gaya laporan: ${toneInstruction}`;
         // --- SET SEMULA BORANG ---
         function resetForm() {
             isProgrammaticUpdate = true;
-            inputHub.value = '';
+            inputHub.value = DEFAULT_HUB;
             inputSipNormal.value = '';
             inputOutscan.value = '';
             inputBacklog.value = '';
@@ -4224,6 +4227,8 @@ Arahan gaya laporan: ${toneInstruction}`;
 
         // --- MULA APLIKASI ---
         initDate();
+        // Nama cawangan lalai (boleh dipilih dari dropdown atau ditaip manual)
+        if (inputHub && !inputHub.value) inputHub.value = DEFAULT_HUB;
         calculateAndPreview();
         initAutoSaveStorage();
     </script>
