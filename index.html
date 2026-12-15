@@ -1065,9 +1065,10 @@
         const HIGHRISK_STATUSES = ['container_unloaded', 'force_inbounded'];
 
         // Status untuk Backlog PosLaju — hanya dikira jika Product Type (Report)
-        // baris tersebut mengandungi teks "laju" dan Item Weight kurang daripada 10.0.
+        // baris tersebut mengandungi teks "laju" dan Item Weight kurang daripada 8.0
+        // (8.0 ke atas dikira Bulky — jadi tiada pertindihan).
         const POSLAJU_STATUSES = ['container_unloaded', 'force_inbounded'];
-        const POSLAJU_MAX_WEIGHT = 10.0;
+        const POSLAJU_MAX_WEIGHT = 8.0;
 
         // Status untuk MISSORT — HANYA dua status ini (padanan tepat).
         const MISSORT_STATUSES = ['container_loaded', 'added_to_container'];
@@ -1075,8 +1076,10 @@
         // Status untuk HOLIDAY CLOSE (Sabtu/Ahad) — teks status mengandungi salah satu.
         const HOLIDAY_CLOSE_STATUSES = ['arrival', 'force_inbounded', 'assigned_for_console_handover', 'container_unloaded'];
 
-        // Status untuk Backlog Bulky — dikira bila Item Weight >= 10.0.
+        // Status untuk Backlog Bulky — dikira bila Item Weight >= 8.0.
         const BULKY_STATUSES = ['container_unloaded', 'force_inbounded', 'assigned_for_console_handover'];
+        // Berat minimum untuk dikira Bulky (PosLaju < 8.0, Bulky >= 8.0)
+        const BULKY_MIN_WEIGHT = 8.0;
 
         // Ambil nilai nombor berat daripada sel (contoh: "10.0", "9.5 kg", "12 KG", 1,234)
         function parseWeightValue(value) {
@@ -3245,7 +3248,8 @@ Arahan gaya laporan: ${toneInstruction}`;
 
                     // Backlog Bulky: status container_unloaded / force_inbounded
                     // DAN lajur Item Weight bernilai 10.0 atau lebih.
-                    if ((BULKY_STATUSES.includes(statusVal) || weekendArrival) && isHeavyItem) {
+                    const isBulkyItem = !isNaN(itemWeight) && itemWeight >= BULKY_MIN_WEIGHT;
+                    if ((BULKY_STATUSES.includes(statusVal) || weekendArrival) && isBulkyItem) {
                         bulkyTotal++;
                     }
 
