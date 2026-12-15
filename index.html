@@ -1076,7 +1076,7 @@
         const HOLIDAY_CLOSE_STATUSES = ['arrival', 'force_inbounded', 'assigned_for_console_handover', 'container_unloaded'];
 
         // Status untuk Backlog Bulky — dikira bila Item Weight >= 10.0.
-        const BULKY_STATUSES = ['container_unloaded', 'force_inbounded'];
+        const BULKY_STATUSES = ['container_unloaded', 'force_inbounded', 'assigned_for_console_handover'];
 
         // Ambil nilai nombor berat daripada sel (contoh: "10.0", "9.5 kg", "12 KG", 1,234)
         function parseWeightValue(value) {
