@@ -943,6 +943,17 @@
             return String(value || '').toLowerCase().trim().replace(/\s+/g, ' ');
         }
 
+        // Kehadiran PPL dikira untuk EMPAT nama tetap ini SAHAJA.
+        // Menambah/memadam nama dalam panel Senarai Nama PPL tidak mengubah kehadiran.
+        const PPL_ATTENDANCE_NAMES = [
+            'Zamree Bin Ab Rahman',
+            'Razak Bin Dabal',
+            'Suhaimi Bin Mahadi MAHADI',
+            'Muhammad Syakirin Bin Zaharuddin'
+        ];
+        const PPL_ATTENDANCE_LABELS = ['Zamree', 'Razak', 'Suhaimi', 'Syakirin'];
+        const PPL_ATTENDANCE_NORMS = PPL_ATTENDANCE_NAMES.map(normalizeRemarkText);
+
         function loadStoredNames(key) {
             try {
                 const raw = localStorage.getItem(key);
@@ -3152,6 +3163,8 @@ Arahan gaya laporan: ${toneInstruction}`;
 
                 // Kehadiran: setiap nama PPL / kod agent mesti muncul dalam lajur Tracking Remark.
                 // Nama atau kod yang tidak ditemui = tidak hadir.
+                // Kehadiran PPL dikira menggunakan EMPAT nama tetap (PPL_ATTENDANCE_NAMES),
+                // bukan senarai panel — menambah nama dalam panel tidak mengubah kehadiran.
                 let agentAttendanceText = '';
                 let pplAttendanceText = '';
                 let presentCodes = [];
@@ -3159,17 +3172,18 @@ Arahan gaya laporan: ${toneInstruction}`;
                 let absentOwners = [];
                 if (detectedRemarkColIndex !== -1) {
                     const seenCodes = agentRemarkCodes.map(() => false);
-                    const seenOwners = pplOwnerNorms.map(() => false);
+                    const seenOwners = PPL_ATTENDANCE_NORMS.map(() => false);
                     for (let i = startRow; i < currentExcelRows.length; i++) {
                         const row = currentExcelRows[i];
                         if (!row) continue;
                         const rv = String(row[detectedRemarkColIndex] ?? '').toLowerCase();
                         if (!rv) continue;
+                        const rvNorm = normalizeRemarkText(rv);
                         agentRemarkCodesLC.forEach((code, idx) => {
                             if (!seenCodes[idx] && rv.includes(code)) seenCodes[idx] = true;
                         });
-                        pplOwnerNorms.forEach((name, idx) => {
-                            if (!seenOwners[idx] && rv.includes(name)) seenOwners[idx] = true;
+                        PPL_ATTENDANCE_NORMS.forEach((name, idx) => {
+                            if (!seenOwners[idx] && rvNorm.includes(name)) seenOwners[idx] = true;
                         });
                     }
                     agentRemarkCodes.forEach((code, idx) => {
@@ -3177,10 +3191,10 @@ Arahan gaya laporan: ${toneInstruction}`;
                     });
                     agentAttendanceText = `${presentCodes.length}/${agentRemarkCodes.length}`;
 
-                    pplOwnerLabels.forEach((label, idx) => {
+                    PPL_ATTENDANCE_LABELS.forEach((label, idx) => {
                         if (!seenOwners[idx]) absentOwners.push(label);
                     });
-                    pplAttendanceText = `${pplOwnerNorms.length - absentOwners.length}/${pplOwnerNorms.length}`;
+                    pplAttendanceText = `${PPL_ATTENDANCE_NORMS.length - absentOwners.length}/${PPL_ATTENDANCE_NORMS.length}`;
                 }
 
                 for (let i = startRow; i < currentExcelRows.length; i++) {
